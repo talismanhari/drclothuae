@@ -11,8 +11,10 @@ import { ESTIMATED_PRICE_DISCLAIMER, SERVICES } from "@/lib/services";
 import { getStoredTestimonials, addTestimonial, type Testimonial } from "@/lib/testimonials";
 import BookingSection from "@/components/BookingSection";
 import TrackingSection from "@/components/TrackingSection";
+import BundleOffersCarousel from "@/components/BundleOffersCarousel";
 import ChatBot from "@/components/ChatBot";
 import InteractiveBubbles from "@/components/InteractiveBubbles";
+import ChristmasSnowOverlay, { ChristmasFooterFrost, ChristmasLogoHat } from "@/components/ChristmasSnowOverlay";
 import DynamicRouteMap from "@/components/DynamicRouteMap";
 import logo from "@/assets/logo.png";
 
@@ -191,6 +193,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-dvh bg-white text-[#0F172A] overflow-x-clip">
+      <ChristmasSnowOverlay />
       <a href="#main" className="skip-link">
         Skip to content
       </a>
@@ -204,7 +207,10 @@ export default function App() {
         <header className="sticky top-0 z-50 px-4 pt-4">
           <div className="max-w-6xl mx-auto bg-[#0B2252]/85 backdrop-blur-md border border-white/20 rounded-full px-4 sm:px-5 py-2 flex items-center justify-between gap-4 shadow-lg">
             <a href="#" aria-label="DoctorCloth home" className="flex items-center py-0.5 shrink-0">
-              <img src={logo} alt="DoctorCloth" className="h-9 sm:h-10 w-auto object-contain" />
+              <span className="relative inline-flex items-center">
+                <img src={logo} alt="DoctorCloth" className="h-9 sm:h-10 w-auto object-contain" />
+                <ChristmasLogoHat />
+              </span>
             </a>
 
             <nav className="hidden lg:flex items-center gap-1">
@@ -518,6 +524,7 @@ export default function App() {
       ════════════════════════════════════════ */}
       <BookingSection />
       <TrackingSection />
+      <BundleOffersCarousel />
 
       {/* ════════════════════════════════════════
           WHY CHOOSE US (WashLab Dark Block)
@@ -1153,8 +1160,9 @@ export default function App() {
       {/* ════════════════════════════════════════
           FOOTER
       ════════════════════════════════════════ */}
-      <footer className="bg-[#0B2252] text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-14 pb-10">
+      <footer className="relative overflow-hidden bg-[#0B2252] text-white">
+        <ChristmasFooterFrost />
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 pt-14 pb-10">
           <div className="grid md:grid-cols-3 gap-10 mb-10 items-start">
             <div>
               <div className="mb-4">

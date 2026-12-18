@@ -5,16 +5,39 @@ import {
   PHONE_DISPLAY,
   ADDRESS_LINE,
   HOURS_LABEL,
-  MAPS_URL,
-  MAPS_EMBED_URL,
   DOMAIN,
 } from "@/lib/contact";
-import { SERVICES, FAQS } from "@/lib/services";
+import { ESTIMATED_PRICE_DISCLAIMER, SERVICES } from "@/lib/services";
 import { getStoredTestimonials, addTestimonial, type Testimonial } from "@/lib/testimonials";
 import BookingSection from "@/components/BookingSection";
 import TrackingSection from "@/components/TrackingSection";
 import ChatBot from "@/components/ChatBot";
+import InteractiveBubbles from "@/components/InteractiveBubbles";
+import DynamicRouteMap from "@/components/DynamicRouteMap";
 import logo from "@/assets/logo.png";
+
+const WARDROBE_GALLERY = [
+  { label: "Abaya & Sheila", src: "/garments/abaya.jpg" },
+  { label: "Bisht", src: "/garments/bisht.jpg" },
+  { label: "Kandura / Thobe", src: "/garments/kandura.jpg" },
+  { label: "Tailored Suits", src: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&h=750&fit=crop&auto=format" },
+  { label: "Crisp Shirts", src: "https://images.unsplash.com/photo-1603252110481-7ba873bf42ab?w=600&h=750&fit=crop&auto=format" },
+  { label: "Delicate Dresses", src: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600&h=750&fit=crop&auto=format" },
+  { label: "Curtains", src: "https://images.unsplash.com/photo-1513694203232-719a280e022f?w=600&h=750&fit=crop&auto=format" },
+  { label: "Carpets & Rugs", src: "https://images.unsplash.com/photo-1600166898405-da9535204843?w=600&h=750&fit=crop&auto=format" },
+];
+
+const PROMISE_SLIDES = [
+  { caption: "Steam Pressing & Finishing", src: "https://images.unsplash.com/photo-1517677208171-0bc6725a3e60?w=720&h=720&fit=crop&auto=format" },
+  { caption: "Kandura Care", src: "/garments/kandura.jpg" },
+  { caption: "Wash & Drum Cycle", src: "https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?w=720&h=720&fit=crop&auto=format" },
+  { caption: "Abaya & Sheila", src: "/garments/abaya.jpg" },
+  { caption: "Freshly Folded Stacks", src: "https://images.unsplash.com/photo-1582735689369-4fe89db7114c?w=720&h=720&fit=crop&auto=format" },
+  { caption: "Emirati Bisht Care", src: "/garments/bisht.jpg" },
+  { caption: "Dry Cleaning Rack", src: "https://images.unsplash.com/photo-1561053720-76cd73ff22c3?w=720&h=720&fit=crop&auto=format" },
+  { caption: "Commercial Wash Care", src: "https://images.unsplash.com/photo-1545173168-9f1947eebb7f?w=720&h=720&fit=crop&auto=format" },
+  { caption: "Neatly Folded Shirts", src: "https://images.unsplash.com/photo-1635274605638-d44babc08a4f?w=720&h=720&fit=crop&auto=format" },
+];
 
 const SEED_TESTIMONIALS: Testimonial[] = [
   {
@@ -102,15 +125,25 @@ export default function App() {
   const [tRating, setTRating] = useState(5);
   const [menuOpen, setMenuOpen] = useState(false);
   const [promoVisible, setPromoVisible] = useState(true);
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [activeSection, setActiveSection] = useState<string>("");
+  const [promiseIdx, setPromiseIdx] = useState(0);
+  const [promisePaused, setPromisePaused] = useState(false);
+
+  useEffect(() => {
+    if (promisePaused) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => {
+      setPromiseIdx((i) => (i + 1) % PROMISE_SLIDES.length);
+    }, 3500);
+    return () => clearInterval(t);
+  }, [promisePaused]);
 
   useEffect(() => {
     setTestimonials([...getStoredTestimonials(), ...SEED_TESTIMONIALS]);
   }, []);
 
   useEffect(() => {
-    const ids = ["book", "track", "why", "services", "pricing", "faq", "contact"];
+    const ids = ["book", "track", "why", "services", "pricing", "contact"];
     const els = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => Boolean(el));
     if (els.length === 0) return;
 
@@ -157,7 +190,8 @@ export default function App() {
   const featuredTestimonial = testimonials[0] ?? SEED_TESTIMONIALS[0];
 
   return (
-    <div className="min-h-screen bg-white text-[#0F172A] overflow-x-hidden">
+    <div className="relative min-h-dvh bg-white text-[#0F172A] overflow-x-clip">
+      <div aria-hidden="true" className="dc-pattern-light pointer-events-none select-none fixed inset-0 z-[5]" />
       <a href="#main" className="skip-link">
         Skip to content
       </a>
@@ -165,7 +199,8 @@ export default function App() {
       {/* ════════════════════════════════════════
           HERO + FLOATING PILL NAVBAR
       ════════════════════════════════════════ */}
-      <div className="sky-hero relative pb-14 sm:pb-20">
+      <div className="sky-hero relative pb-14 sm:pb-20 overflow-hidden">
+        <InteractiveBubbles />
         {/* Floating Glass Pill Navbar */}
         <header className="sticky top-0 z-50 px-4 pt-4">
           <div className="max-w-6xl mx-auto bg-[#0B2252]/85 backdrop-blur-md border border-white/20 rounded-full px-4 sm:px-5 py-2 flex items-center justify-between gap-4 shadow-lg">
@@ -239,7 +274,7 @@ export default function App() {
         </header>
 
         {/* Toggleable Promo Strip */}
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-5 flex justify-center">
+        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pt-5 flex justify-center">
           {promoVisible ? (
             <div className="inline-flex flex-wrap items-center justify-center gap-2.5 bg-white/15 backdrop-blur-md border border-white/25 text-white rounded-full px-4 py-1.5 text-[13px]">
               <span className="bg-white text-[#1B66D1] font-bold px-2.5 py-0.5 rounded-full text-[11px] uppercase">
@@ -270,7 +305,7 @@ export default function App() {
         </div>
 
         {/* Aligned Hero Container */}
-        <section id="main" className="max-w-5xl mx-auto px-4 sm:px-8 pt-8 sm:pt-12 flex flex-col items-center text-center">
+        <section id="main" className="relative z-10 max-w-5xl mx-auto px-4 sm:px-8 pt-8 sm:pt-12 flex flex-col items-center text-center">
           <div className="font-jakarta text-[11px] font-semibold tracking-[0.2em] uppercase text-white/90 mb-3">
             ( SHOP 13, W 2 · RUSSIA CLUSTER, INTERNATIONAL CITY )
           </div>
@@ -488,6 +523,7 @@ export default function App() {
           WHY CHOOSE US (WashLab Dark Block)
       ════════════════════════════════════════ */}
       <section id="why" className="relative py-16 sm:py-24 bg-[#0B2252] text-white overflow-hidden">
+        <div aria-hidden="true" className="dc-pattern-dark pointer-events-none select-none absolute inset-0 z-0" />
         <div className="max-w-7xl mx-auto px-4 sm:px-8 relative z-10">
           <div className="flex items-center gap-4 mb-10">
             <div className="w-10 h-px bg-[#7CC0FA]" />
@@ -540,23 +576,84 @@ export default function App() {
               </a>
             </div>
 
-            <div className="flex justify-center lg:justify-end">
-              <div className="relative w-72 sm:w-80">
-                <div className="rounded-3xl overflow-hidden shadow-2xl border border-white/15 h-[380px]">
-                  <img
-                    src="https://images.unsplash.com/photo-1561053720-76cd73ff22c3?w=580&h=800&fit=crop&auto=format"
-                    alt="Pressed shirts on rack"
-                    className="w-full h-full object-cover"
-                  />
+            <div className="flex justify-center lg:justify-end py-6">
+              <div
+                onMouseEnter={() => setPromisePaused(true)}
+                onMouseLeave={() => setPromisePaused(false)}
+                className="relative w-72 sm:w-80"
+              >
+                {/* Main Auto-Cycling Card */}
+                <div className="float-a relative rounded-3xl overflow-hidden shadow-2xl border border-white/15 h-[360px] sm:h-[400px] bg-[#071A42]">
+                  {PROMISE_SLIDES.map((slide, i) => (
+                    <img
+                      key={slide.caption}
+                      src={slide.src}
+                      alt={slide.caption}
+                      className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
+                        i === promiseIdx ? "opacity-100" : "opacity-0 pointer-events-none"
+                      }`}
+                    />
+                  ))}
                 </div>
-                <div className="absolute -top-5 -left-4 sm:-left-10 w-28 h-36 sm:w-36 sm:h-44 rounded-2xl overflow-hidden shadow-xl border-4 border-[#0B2252]">
-                  <img
-                    src="https://images.unsplash.com/photo-1635274605638-d44babc08a4f?w=280&h=350&fit=crop&auto=format"
-                    alt="Neatly folded shirts"
-                    className="w-full h-full object-cover"
-                  />
+
+                {/* Top-Left Mini-Card */}
+                <div className="float-b absolute -top-6 -left-4 sm:-left-10 w-24 h-32 sm:w-32 sm:h-40 rounded-2xl overflow-hidden shadow-xl border-4 border-[#0B2252] bg-[#071A42] z-10">
+                  {PROMISE_SLIDES.map((slide, i) => (
+                    <img
+                      key={`tl-${slide.caption}`}
+                      src={slide.src}
+                      alt={slide.caption}
+                      className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
+                        i === (promiseIdx + 1) % PROMISE_SLIDES.length ? "opacity-100" : "opacity-0 pointer-events-none"
+                      }`}
+                    />
+                  ))}
                 </div>
-                <div className="absolute -bottom-4 right-0 sm:-right-6 bg-[#1B66D1] text-white rounded-2xl px-5 py-4 shadow-2xl">
+
+                {/* Top-Right Mini-Card */}
+                <div className="float-c absolute -top-6 -right-3 sm:-right-8 w-24 h-28 sm:w-28 sm:h-36 rounded-2xl overflow-hidden shadow-xl border-4 border-[#0B2252] bg-[#071A42] z-10">
+                  {PROMISE_SLIDES.map((slide, i) => (
+                    <img
+                      key={`tr-${slide.caption}`}
+                      src={slide.src}
+                      alt={slide.caption}
+                      className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
+                        i === (promiseIdx + 2) % PROMISE_SLIDES.length ? "opacity-100" : "opacity-0 pointer-events-none"
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                {/* Middle-Right Mini-Card */}
+                <div className="float-a absolute top-1/2 -translate-y-1/2 -right-4 sm:-right-12 w-20 h-24 sm:w-28 sm:h-32 rounded-2xl overflow-hidden shadow-xl border-4 border-[#0B2252] bg-[#071A42] z-10">
+                  {PROMISE_SLIDES.map((slide, i) => (
+                    <img
+                      key={`mr-${slide.caption}`}
+                      src={slide.src}
+                      alt={slide.caption}
+                      className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
+                        i === (promiseIdx + 3) % PROMISE_SLIDES.length ? "opacity-100" : "opacity-0 pointer-events-none"
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                {/* Bottom-Left Mini-Card */}
+                <div className="float-b absolute -bottom-5 -left-4 sm:-left-10 w-24 h-28 sm:w-32 sm:h-36 rounded-2xl overflow-hidden shadow-xl border-4 border-[#0B2252] bg-[#071A42] z-10">
+                  {PROMISE_SLIDES.map((slide, i) => (
+                    <img
+                      key={`bl-${slide.caption}`}
+                      src={slide.src}
+                      alt={slide.caption}
+                      className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
+                        i === (promiseIdx + 4) % PROMISE_SLIDES.length ? "opacity-100" : "opacity-0 pointer-events-none"
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                {/* Bottom-Right Floating 5★ Badge */}
+                <div className="float-c absolute -bottom-5 right-0 sm:-right-6 bg-[#1B66D1] text-white rounded-2xl px-5 py-3.5 shadow-2xl z-20">
                   <div className="font-jakarta text-2xl font-extrabold leading-none">5★</div>
                   <div className="font-jakarta text-[11px] font-semibold tracking-wider uppercase opacity-90 mt-1">Rated Service</div>
                 </div>
@@ -589,21 +686,21 @@ export default function App() {
             </p>
           </div>
 
-          {/* 3 hero images (WashLab layout) */}
-          <div className="flex gap-4 mb-12 overflow-hidden rounded-2xl h-44 lg:h-60">
-            {[
-              { src: "https://images.unsplash.com/photo-1631015108968-ba3b87f89005?w=600&h=400&fit=crop&auto=format", alt: "Clean white linen" },
-              { src: "https://images.unsplash.com/photo-1630329273801-8f629dba0a72?w=600&h=400&fit=crop&auto=format", alt: "Freshly washed textiles" },
-              { src: "https://images.unsplash.com/photo-1603252110481-7ba873bf42ab?w=600&h=400&fit=crop&auto=format", alt: "White shirt on hanger" },
-            ].map(({ src, alt }, i) => (
-              <div
-                key={alt}
-                className="flex-1 rounded-xl overflow-hidden shadow-sm"
-                style={{ flexBasis: i === 1 ? "42%" : "29%" }}
-              >
-                <img src={src} alt={alt} className="w-full h-full object-cover" />
-              </div>
-            ))}
+          {/* Smooth Moving Emirati & Everyday Garment Showcase */}
+          <div className="mb-12 -mx-4 sm:mx-0 overflow-x-auto lg:overflow-hidden">
+            <div className="wardrobe-marquee gap-4 px-4 sm:px-0">
+              {[...WARDROBE_GALLERY, ...WARDROBE_GALLERY].map(({ label, src }, idx) => (
+                <div
+                  key={`${label}-${idx}`}
+                  className="relative w-44 sm:w-56 aspect-[4/5] shrink-0 rounded-2xl overflow-hidden shadow-md border border-[#0F172A]/10 bg-white"
+                >
+                  <img src={src} alt={label} className="w-full h-full object-cover" loading="lazy" />
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B2252]/90 via-[#0B2252]/30 to-transparent p-4 pt-10">
+                    <span className="font-jakarta font-bold text-base text-white">{label}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -699,129 +796,166 @@ export default function App() {
       {/* ════════════════════════════════════════
           PRICING (WashLab 3-Card Tiered Layout)
       ════════════════════════════════════════ */}
-      <section id="pricing" className="relative py-16 sm:py-24 bg-[#F3F6FA] overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 relative z-10">
-          <div className="text-center mb-14">
-            <div className="flex items-center justify-center gap-4 mb-4">
-              <div className="w-10 h-px bg-[#1B66D1]" />
-              <span className="font-jakarta text-[11px] font-bold tracking-[0.25em] uppercase text-[#0F172A]/55">
-                Transparent Pricing
-              </span>
-              <div className="w-10 h-px bg-[#1B66D1]" />
-            </div>
+      <section id="pricing" className="relative py-16 sm:py-24 bg-[#F8FAFC] overflow-hidden">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 relative z-10">
+          {/* Minimal Centered Header */}
+          <div className="text-center mb-12 sm:mb-14">
             <h2
-              className="font-jakarta font-extrabold text-[#0F172A] leading-tight mb-3"
-              style={{ fontSize: "clamp(1.9rem, 3.5vw, 2.8rem)" }}
+              className="font-jakarta font-extrabold text-[#0F172A] leading-[1.12] tracking-tight mb-3"
+              style={{ fontSize: "clamp(2rem, 3.8vw, 3rem)" }}
             >
               Simple · Honest · Fair
             </h2>
-            <p className="font-jakarta text-[#0F172A]/70 text-base max-w-md mx-auto">
-              No hidden charges. Every rate confirmed clearly on WhatsApp before we collect your clothes.
+            <p className="font-jakarta text-[15px] text-[#0F172A]/60 font-medium max-w-md mx-auto">
+              Transparent Dubai Laundry Care · Per KG &amp; Per Piece · 9:30 AM – 11:00 PM
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6 items-center">
+          {/* 3-Column Minimal Blue Glassmorphism Cards */}
+          <div className="grid md:grid-cols-3 gap-6 items-stretch">
             {[
               {
-                badge: "24h",
-                unit: "Per KG · Wash & Fold",
-                plan: "Everyday Bag Plan",
-                desc: "Perfect for regular household laundry.",
+                price: "AED 3.50*",
+                unit: "from / piece",
+                plan: "Everyday Wash & Press",
+                badge: "",
                 featured: false,
-                features: ["Daily wash cycle", "Care-label sorting", "Neat machine fold", "24-hour turnaround", "Doorstep pickup & return"],
+                features: [
+                  "Steam Press from AED 2.00*",
+                  "Wash + Press from AED 3.50*",
+                  "Folded or set on hangers",
+                  "24-hour turnaround",
+                  "Doorstep pickup & return",
+                ],
               },
               {
-                badge: "24–48h",
-                unit: "Per Piece · Dry Clean & Steam",
+                price: "AED 4.00*",
+                unit: "from / piece",
                 plan: "Traditional & Formal",
-                desc: "For Kanduras, Abayas, suits and formal wear.",
+                badge: "24–48h",
                 featured: true,
-                features: ["Kanduras and Abayas", "Suits, blazers & shirts", "Steam pressed on hangers", "Collar & seam inspection", "Doorstep pickup & return"],
+                features: [
+                  "Kandura (4 / 6 / 10 AED)",
+                  "Abaya Normal* (4 / 10 / 15 AED)",
+                  "Suit (10 / 15 / 20 AED)",
+                  "Steam pressed on hangers",
+                  "WhatsApp rate confirmation",
+                ],
               },
               {
-                badge: "48–72h",
-                unit: "Per Piece / Panel",
-                plan: "Home & Blanket Plan",
-                desc: "For curtains, carpets, and delicate garments.",
+                price: "AED 12*",
+                unit: "from / m²",
+                plan: "Home, Shoes & Delicates",
+                badge: "",
                 featured: false,
-                features: ["Sheer & blackout curtains", "Carpets and area rugs", "Delicate silk & wool care", "Clothing repairs available", "Doorstep pickup & return"],
+                features: [
+                  "Curtain / Carpet from AED 12 / m²*",
+                  "Blankets AED 10 / 15 / 20 / 25*",
+                  "Shoes starting AED 15.00*",
+                  "Sofa Cover* & Bed Sheet*",
+                  "Doorstep pickup & return",
+                ],
               },
-            ].map(({ badge, unit, plan, desc, featured, features }) => (
+            ].map(({ price, unit, plan, badge, featured, features }) => (
               <div
                 key={plan}
-                className={`rounded-3xl p-8 flex flex-col relative overflow-hidden border transition-transform duration-200 hover:-translate-y-1 ${
+                className={`group rounded-3xl overflow-hidden flex flex-col backdrop-blur-xl transition-all duration-300 ease-out ${
                   featured
-                    ? "bg-[#0B2252] border-[#0B2252] text-white shadow-2xl shadow-[#0B2252]/20 lg:-mt-4 lg:mb-4"
-                    : "bg-white border-[#0F172A]/10 text-[#0F172A] shadow-sm"
+                    ? "bg-gradient-to-b from-[#1B66D1] via-[#124CA3] to-[#0B2252] text-white border border-[#38BDF8]/40 shadow-[0_20px_50px_-15px_rgba(27,102,209,0.45)] hover:-translate-y-2.5 hover:shadow-[0_30px_65px_-12px_rgba(27,102,209,0.6)]"
+                    : "bg-white/80 text-[#0F172A] border border-[#1B66D1]/15 shadow-sm hover:-translate-y-2 hover:bg-gradient-to-b hover:from-[#1B66D1] hover:via-[#124CA3] hover:to-[#0B2252] hover:text-white hover:border-[#1B66D1] hover:shadow-[0_24px_55px_-15px_rgba(27,102,209,0.4)]"
                 }`}
               >
+                {/* Top Highlight Strip on Featured Card */}
                 {featured && (
-                  <div className="absolute top-6 right-6">
-                    <span className="font-jakarta text-[11px] font-bold tracking-[0.16em] uppercase bg-[#1B66D1] text-white px-3 py-1 rounded-full">
-                      Most Popular
-                    </span>
+                  <div className="bg-gradient-to-r from-[#38BDF8] via-[#60A5FA] to-[#38BDF8] py-2 text-center font-jakarta text-[11px] font-extrabold tracking-[0.16em] uppercase text-[#06112B]">
+                    Most Popular
                   </div>
                 )}
 
-                <div
-                  className={`font-jakarta font-extrabold leading-none mb-2 tabular-nums ${
-                    featured ? "text-white" : "text-[#0B2252]"
-                  }`}
-                  style={{ fontSize: "clamp(2.4rem, 4vw, 3.2rem)" }}
-                >
-                  {badge}
-                </div>
-                <div
-                  className={`font-jakarta text-[12px] font-bold tracking-[0.16em] uppercase mb-2 ${
-                    featured ? "text-[#7CC0FA]" : "text-[#1B66D1]"
-                  }`}
-                >
-                  {unit}
-                </div>
-                <div className="font-jakarta font-bold text-xl mb-1">{plan}</div>
-                <div
-                  className={`font-jakarta text-[14px] mb-6 pb-5 border-b ${
-                    featured ? "text-white/75 border-white/15" : "text-[#0F172A]/65 border-[#0F172A]/10"
-                  }`}
-                >
-                  {desc}
-                </div>
-
-                <ul className="flex flex-col gap-3 mb-8 flex-1">
-                  {features.map((f) => (
-                    <li key={f} className="flex items-center gap-2.5">
-                      <span
-                        className={`w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center text-[11px] font-bold ${
-                          featured ? "bg-[#1B66D1] text-white" : "bg-[#E8F1FC] text-[#1B66D1]"
-                        }`}
-                      >
-                        ✓
+                <div className="p-7 sm:p-8 flex flex-col flex-1">
+                  {/* Plan Title Row */}
+                  <div
+                    className={`flex items-center justify-between gap-2 pb-4 mb-5 border-b transition-colors ${
+                      featured
+                        ? "border-white/15"
+                        : "border-[#0F172A]/10 group-hover:border-white/15"
+                    }`}
+                  >
+                    <h3
+                      className={`font-jakarta font-bold text-lg leading-snug transition-colors ${
+                        featured ? "text-white" : "text-[#0F172A] group-hover:text-white"
+                      }`}
+                    >
+                      {plan}
+                    </h3>
+                    {badge && (
+                      <span className="font-jakarta text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-[#0B2252] shrink-0 tabular-nums">
+                        {badge}
                       </span>
-                      <span className={`font-jakarta text-[15px] ${featured ? "text-white/90" : "text-[#0F172A]/80"}`}>
-                        {f}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                    )}
+                  </div>
 
-                <a
-                  href={WA}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`font-jakarta font-bold text-[15px] text-center py-3.5 min-h-[48px] rounded-full flex items-center justify-center transition-colors ${
-                    featured
-                      ? "bg-white text-[#0F172A] hover:bg-[#E8F1FC]"
-                      : "bg-[#1B66D1] text-white hover:bg-[#124CA3]"
-                  }`}
-                >
-                  Book This Plan
-                </a>
+                  {/* Single-Line Price Row */}
+                  <div className="flex items-baseline gap-2.5 mb-6">
+                    <span
+                      className={`font-jakarta font-extrabold leading-none tracking-tight tabular-nums whitespace-nowrap transition-colors ${
+                        featured ? "text-white" : "text-[#0B2252] group-hover:text-white"
+                      }`}
+                      style={{ fontSize: "clamp(1.95rem, 3vw, 2.45rem)" }}
+                    >
+                      {price}
+                    </span>
+                    <span
+                      className={`font-jakarta text-[13px] font-medium whitespace-nowrap transition-colors ${
+                        featured ? "text-white/70" : "text-[#0F172A]/50 group-hover:text-white/70"
+                      }`}
+                    >
+                      {unit}
+                    </span>
+                  </div>
+
+                  {/* CTA Button */}
+                  <a
+                    href={WA}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`font-jakarta font-bold text-[14px] text-center py-3.5 min-h-[48px] rounded-2xl flex items-center justify-center transition-all duration-200 mb-6 ${
+                      featured
+                        ? "bg-white text-[#0B2252] hover:bg-[#E8F1FC] shadow-md"
+                        : "bg-[#F3F7FD] text-[#1B66D1] border border-[#1B66D1]/20 group-hover:bg-white group-hover:text-[#0B2252] group-hover:border-white"
+                    }`}
+                  >
+                    Book This Plan
+                  </a>
+
+                  {/* Checklist */}
+                  <ul className="flex flex-col gap-3 flex-1">
+                    {features.map((f) => (
+                      <li key={f} className="flex items-start gap-2.5">
+                        <span
+                          className={`font-bold text-sm leading-snug shrink-0 transition-colors ${
+                            featured ? "text-[#7CC0FA]" : "text-[#1B66D1] group-hover:text-[#7CC0FA]"
+                          }`}
+                        >
+                          ✓
+                        </span>
+                        <span
+                          className={`font-jakarta text-[14px] leading-snug transition-colors ${
+                            featured ? "text-white/90" : "text-[#0F172A]/75 group-hover:text-white/90"
+                          }`}
+                        >
+                          {f}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             ))}
           </div>
 
-          <p className="font-jakarta text-[14px] text-[#0F172A]/55 text-center mt-8">
-            All prices in UAE Dirhams (AED) · Doorstep pickup and delivery · 20% off your first order
+          <p className="font-jakarta text-[12px] text-[#0F172A]/50 text-center mt-8 max-w-xl mx-auto leading-relaxed">
+            {ESTIMATED_PRICE_DISCLAIMER}
           </p>
         </div>
       </section>
@@ -923,61 +1057,6 @@ export default function App() {
       </section>
 
       {/* ════════════════════════════════════════
-          FAQ ACCORDION
-      ════════════════════════════════════════ */}
-      <section id="faq" className="py-16 sm:py-20 bg-[#F3F6FA] border-t border-[#0F172A]/06">
-        <div className="max-w-5xl mx-auto px-4 sm:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-            <div>
-              <div className="font-jakarta text-[11px] font-bold tracking-[0.2em] uppercase text-[#1B66D1] mb-2">
-                Popular Questions
-              </div>
-              <h2
-                className="font-jakarta font-extrabold text-[#0F172A] tracking-tight leading-tight"
-                style={{ fontSize: "clamp(1.85rem, 3.5vw, 2.75rem)" }}
-              >
-                Answers to common<br />laundry &amp; care questions
-              </h2>
-            </div>
-            <p className="font-jakarta text-[#0F172A]/70 text-base max-w-sm">
-              Service details, pickup coverage, garment care rules, and working hours.
-            </p>
-          </div>
-
-          <div className="border-t border-[#0F172A]/10 bg-white rounded-2xl overflow-hidden shadow-sm">
-            {FAQS.map((item, idx) => {
-              const isOpen = openFaq === idx;
-              return (
-                <div
-                  key={item.q}
-                  className={`border-b border-[#0F172A]/10 last:border-0 transition-colors ${
-                    isOpen ? "bg-[#1B66D1] text-white" : "bg-white text-[#0F172A]"
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    aria-expanded={isOpen}
-                    className="w-full flex items-center justify-between gap-4 px-5 py-5 min-h-[56px] text-left font-jakarta font-bold text-base sm:text-[17px]"
-                  >
-                    <span className="flex items-center gap-3">
-                      <span className={isOpen ? "text-white" : "text-[#1B66D1]"}>{isOpen ? "−" : "+"}</span>
-                      <span>{item.q}</span>
-                    </span>
-                  </button>
-                  {isOpen && (
-                    <div className="px-5 pb-5 pl-11 font-jakarta text-white/95 text-base leading-relaxed">
-                      {item.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ════════════════════════════════════════
           CTA BANNER (WashLab Structure)
       ════════════════════════════════════════ */}
       <section className="relative overflow-hidden bg-[#1B66D1] text-white">
@@ -1066,13 +1145,15 @@ export default function App() {
         </div>
       </section>
 
+      <DynamicRouteMap />
+
       {/* ════════════════════════════════════════
-          FOOTER + PINNED MAP
+          FOOTER
       ════════════════════════════════════════ */}
-      <footer id="contact" className="bg-[#0B2252] text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-16 pb-10">
-          <div className="grid lg:grid-cols-12 gap-10 mb-12 items-start">
-            <div className="lg:col-span-4">
+      <footer className="bg-[#0B2252] text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-14 pb-10">
+          <div className="grid md:grid-cols-3 gap-10 mb-10 items-start">
+            <div>
               <div className="mb-4">
                 <img src={logo} alt="DoctorCloth" className="h-12 w-auto object-contain" />
               </div>
@@ -1093,63 +1174,40 @@ export default function App() {
               </div>
             </div>
 
-            <div className="lg:col-span-3 grid grid-cols-2 lg:grid-cols-1 gap-6">
-              <div>
-                <div className="font-jakarta text-[11px] font-bold uppercase tracking-[0.2em] text-white/50 mb-3">
-                  Services
-                </div>
-                <ul className="space-y-2">
-                  {SERVICES.slice(0, 6).map((s) => (
-                    <li key={s.title}>
-                      <a href="#book" className="font-jakarta text-[14px] text-white/80 hover:text-[#7CC0FA] transition-colors">
-                        {s.title}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+            <div>
+              <div className="font-jakarta text-[11px] font-bold uppercase tracking-[0.2em] text-white/50 mb-3">
+                Services
               </div>
-              <div>
-                <div className="font-jakarta text-[11px] font-bold uppercase tracking-[0.2em] text-white/50 mb-3">
-                  Direct Contact
-                </div>
-                <div className="space-y-2.5">
-                  <a href={TEL} className="flex items-center gap-2 font-jakarta text-[14px] font-bold text-white hover:text-[#7CC0FA] tabular-nums">
-                    <PhoneIcon />
-                    {PHONE_DISPLAY}
-                  </a>
-                  <a
-                    href={WA}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 font-jakarta text-[14px] font-bold text-white hover:text-[#7CC0FA] tabular-nums"
-                  >
-                    <WAIcon />
-                    WhatsApp Us
-                  </a>
-                </div>
-              </div>
+              <ul className="space-y-2">
+                {SERVICES.slice(0, 6).map((s) => (
+                  <li key={s.title}>
+                    <a href="#book" className="font-jakarta text-[14px] text-white/80 hover:text-[#7CC0FA] transition-colors">
+                      {s.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            <div className="lg:col-span-5">
-              <div className="rounded-2xl overflow-hidden border-2 border-white/25 shadow-xl bg-white h-[240px] sm:h-[260px]">
-                <iframe
-                  title="DoctorCloth Location — Shop 13, W 2, Russia Cluster, International City, Dubai"
-                  src={MAPS_EMBED_URL}
-                  className="w-full h-full border-0"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
-                />
+            <div>
+              <div className="font-jakarta text-[11px] font-bold uppercase tracking-[0.2em] text-white/50 mb-3">
+                Direct Contact
               </div>
-              <a
-                href={MAPS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 mt-2.5 font-jakarta text-[14px] font-bold text-[#7CC0FA] hover:underline"
-              >
-                <PinIcon />
-                Open exact pin in Google Maps →
-              </a>
+              <div className="space-y-2.5">
+                <a href={TEL} className="flex items-center gap-2 font-jakarta text-[14px] font-bold text-white hover:text-[#7CC0FA] tabular-nums">
+                  <PhoneIcon />
+                  {PHONE_DISPLAY}
+                </a>
+                <a
+                  href={WA}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 font-jakarta text-[14px] font-bold text-white hover:text-[#7CC0FA] tabular-nums"
+                >
+                  <WAIcon />
+                  WhatsApp Us
+                </a>
+              </div>
             </div>
           </div>
 

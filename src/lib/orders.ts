@@ -11,11 +11,11 @@ export type Order = {
 
 export type OrderInput = Omit<Order, "id" | "createdAt">;
 
-export const STAGES = ["Order Placed", "Picked Up", "In Cleaning", "Out for Delivery", "Delivered"] as const;
+export const STAGES = ["Order Picked Up", "Processing", "Done"] as const;
 export type Stage = (typeof STAGES)[number];
 
 /** Cumulative hour thresholds at which each stage begins. Aligned with the site's 24h turnaround claim. */
-const STAGE_START_HOURS = [0, 1, 4, 20, 22];
+const STAGE_START_HOURS = [0, 4, 22];
 const TOTAL_CYCLE_HOURS = 24;
 
 const ORDERS_KEY = "doctorcloth_orders";
@@ -53,7 +53,7 @@ export function getOrderStatus(createdAt: number, now: number = Date.now(), simu
   const readyDate = new Date(createdAt + STAGE_START_HOURS[STAGES.length - 1] * 3_600_000);
   const etaLabel =
     stageIndex === STAGES.length - 1
-      ? "Delivered"
+      ? "Done"
       : `Ready by ${readyDate.toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}`;
 
   return {

@@ -18,8 +18,15 @@ export default function ChatBot() {
   const [showHint, setShowHint] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const threadEndRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const openRef = useRef(open);
   openRef.current = open;
+
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.muted = true;
+    }
+  }, []);
 
   useEffect(() => {
     if (open) {
@@ -61,10 +68,10 @@ export default function ChatBot() {
         if (openRef.current) return;
         setShowHint(true);
         hideTimer = setTimeout(() => setShowHint(false), 8000);
-      }, 10000);
+      }, 45000);
     }
 
-    const events: (keyof WindowEventMap)[] = ["mousemove", "scroll", "keydown", "touchstart"];
+    const events: (keyof WindowEventMap)[] = ["mousemove", "scroll", "keydown", "touchstart", "click"];
     events.forEach((ev) => window.addEventListener(ev, scheduleIdle, { passive: true }));
     scheduleIdle();
 
@@ -131,7 +138,7 @@ export default function ChatBot() {
   }
 
   return (
-    <div ref={rootRef} className="fixed bottom-6 right-4 md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:right-6 z-40">
+    <div ref={rootRef} className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:right-6 z-40">
       {rendered && (
         <div
           className={`chatbot-panel absolute bottom-[68px] right-0 w-72 max-w-[calc(100vw-2rem)] rounded-3xl border border-white/40 shadow-2xl shadow-[#0F172A]/25 overflow-hidden backdrop-blur-xl bg-white transition-all duration-200 ease-out ${
@@ -140,8 +147,13 @@ export default function ChatBot() {
         >
           <div className="flex items-center gap-2.5 px-5 pt-5 pb-3">
             <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#0F172A] to-[#1B66D1] flex items-center justify-center shrink-0 shadow-md shadow-[#0F172A]/30">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1B66D1" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="4" y="2" width="16" height="20" rx="3" />
+                <line x1="4" y1="7" x2="20" y2="7" />
+                <circle cx="8" cy="4.5" r="0.8" fill="#5CC2F2" stroke="none" />
+                <circle cx="11" cy="4.5" r="0.8" fill="#FFFFFF" stroke="none" />
+                <circle cx="12" cy="14" r="4.5" />
+                <path d="M8.5 14.5c1.5 1 2.5-1 4 0s2-0.5 3-0.5" stroke="#5CC2F2" strokeWidth="1.4" />
               </svg>
             </div>
             <div className="font-jakarta font-bold text-[#0F172A] font-bold text-sm tracking-wide">DoctorCloth Care</div>
@@ -230,21 +242,34 @@ export default function ChatBot() {
       )}
 
       <button
+        type="button"
         onClick={() => {
           setOpen((v) => !v);
           dismissHint(false);
         }}
         aria-label={open ? "Close chat assistant" : "Open chat assistant"}
         aria-expanded={open}
-        className="chatbot-fab relative w-14 h-14 rounded-full bg-gradient-to-br from-[#1B66D1] to-[#0F172A] flex items-center justify-center shadow-xl shadow-[#0F172A]/30"
+        className={`relative w-[52px] h-[52px] sm:w-[60px] sm:h-[60px] rounded-full border-2 border-white overflow-hidden bg-[#0B2252] transition-transform duration-200 hover:scale-105 active:scale-95 ${
+          open ? "ring-2 ring-[#1B66D1] shadow-xl" : "chatbot-video-pulse"
+        }`}
       >
-        <span className={`chatbot-fab-icon ${open ? "chatbot-fab-icon-hidden" : ""}`}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B66D1" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-          </svg>
-        </span>
-        <span className={`chatbot-fab-icon ${!open ? "chatbot-fab-icon-hidden" : ""}`}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1B66D1" strokeWidth="2" strokeLinecap="round">
+        <video
+          ref={videoRef}
+          src="/v.mp4"
+          autoPlay
+          loop
+          muted
+          playsInline
+          disablePictureInPicture
+          disableRemotePlayback
+          controls={false}
+          preload="auto"
+          className={`w-full h-full object-cover rounded-full pointer-events-none transition-opacity duration-200 ${
+            open ? "opacity-25" : "opacity-100"
+          }`}
+        />
+        <span className={`chatbot-fab-icon bg-[#0B2252]/75 ${!open ? "chatbot-fab-icon-hidden" : ""}`}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round">
             <path d="M18 6 6 18M6 6l12 12" />
           </svg>
         </span>

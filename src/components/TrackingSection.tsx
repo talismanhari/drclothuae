@@ -92,7 +92,7 @@ export default function TrackingSection() {
               value={inputId}
               onChange={(e) => setInputId(e.target.value)}
               placeholder="e.g. DC-4821"
-              className="w-full font-jakarta text-[0.95rem] px-5 py-3.5 rounded-2xl border border-[#0F172A]/15 bg-[#F8F7F2] text-[#0F172A] placeholder:text-[#0F172A]/35 focus:outline-none focus:border-[#0F172A]/40 transition-colors"
+              className="w-full font-jakarta text-base px-5 py-3.5 rounded-2xl border border-[#0F172A]/15 bg-[#F8F7F2] text-[#0F172A] placeholder:text-[#0F172A]/35 focus:outline-none focus:border-[#0F172A]/40 transition-colors"
             />
           </div>
           <button
@@ -203,7 +203,7 @@ export default function TrackingSection() {
                             </div>
                           </div>
                           <div className="text-right shrink-0">
-                            <div className="font-jakarta text-[12px] font-semibold text-[#0F172A]/60">Delivered</div>
+                            <div className="font-jakarta text-[12px] font-semibold text-[#0F172A]/60">Done</div>
                             <div className="font-jakarta text-[12px] text-[#0F172A]/60">{o.price > 0 ? `AED ${o.price}` : "Quote at pickup"}</div>
                           </div>
                         </button>

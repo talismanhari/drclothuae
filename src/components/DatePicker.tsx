@@ -114,7 +114,7 @@ export default function DatePicker({ selectedDate, selectedWindow, onSelectDate,
                       disabled
                         ? "text-[#0F172A]/20 cursor-not-allowed"
                         : selected
-                          ? "bg-[#0F172A] text-[#F8F7F2] font-semibold"
+                          ? "bg-[#1B66D1] text-white font-semibold"
                           : isToday
                             ? "text-[#0F172A] font-semibold ring-1 ring-[#1B66D1]/50 hover:bg-[#0F172A]/06"
                             : "text-[#0F172A] hover:bg-[#0F172A]/06"
@@ -139,12 +139,12 @@ export default function DatePicker({ selectedDate, selectedWindow, onSelectDate,
                 disabled={!selectedDate}
                 onClick={() => onSelectWindow(w)}
                 aria-pressed={active}
-                className={`min-h-11 px-4 rounded-xl font-jakarta text-[13px] font-medium border transition-colors ${
+                className={`min-h-11 px-4 rounded-xl font-jakarta text-[13px] font-medium border transition-colors tabular-nums ${
                   !selectedDate
                     ? "border-[#0F172A]/08 text-[#0F172A]/25 cursor-not-allowed"
                     : active
-                      ? "bg-[#0F172A] border-[#0F172A] text-[#F8F7F2]"
-                      : "border-[#0F172A]/15 text-[#0F172A]/70 hover:border-[#0F172A]/35 hover:text-[#0F172A]"
+                      ? "bg-[#0B2252] border-[#0B2252] text-white"
+                      : "border-[#0F172A]/15 text-[#0F172A]/75 hover:border-[#1B66D1] hover:text-[#0F172A]"
                 }`}
               >
                 {w}
@@ -155,13 +155,13 @@ export default function DatePicker({ selectedDate, selectedWindow, onSelectDate,
       </div>
 
       {selectedDate && selectedWindow && (
-        <div className="px-4 py-3.5 border-t border-[#0F172A]/10 bg-[#F8F7F2]">
-          <p className="font-jakarta text-[12.5px] text-[#0F172A]/70">
+        <div className="px-4 py-3.5 border-t border-[#0F172A]/10 bg-[#F3F6FA]">
+          <p className="font-jakarta text-[12.5px] text-[#0F172A]/75">
             Pickup set for{" "}
             <span className="font-semibold text-[#0F172A]">
               {selectedDate.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
             </span>{" "}
-            at <span className="font-semibold text-[#0F172A]">{selectedWindow}</span>
+            at <span className="font-semibold text-[#1B66D1] tabular-nums">{selectedWindow}</span>
           </p>
         </div>
       )}

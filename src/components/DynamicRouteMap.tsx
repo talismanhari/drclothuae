@@ -5,6 +5,8 @@ import logo from "@/assets/logo.png";
 const STORE = { lat: 25.16383, lng: 55.40987 };
 const DEFAULT_CUSTOMER = { lat: 25.1695, lng: 55.4018 };
 const TILE_SIZE = 256;
+const MIN_ZOOM = 11;
+const MAX_ZOOM = 18;
 const GMAPS_DIR_URL = `https://www.google.com/maps/dir/?api=1&destination=${STORE.lat},${STORE.lng}`;
 
 type LatLng = { lat: number; lng: number };
@@ -39,14 +41,14 @@ function unproject(x: number, y: number, zoom: number): LatLng {
 }
 
 function pickZoom(a: LatLng, b: LatLng, width: number, height: number): number {
-  for (let z = 16; z >= 11; z--) {
+  for (let z = 16; z >= MIN_ZOOM; z--) {
     const pa = project(a.lat, a.lng, z);
     const pb = project(b.lat, b.lng, z);
     const dx = Math.abs(pa.x - pb.x);
     const dy = Math.abs(pa.y - pb.y);
     if (dx < width * 0.62 && dy < height * 0.56) return z;
   }
-  return 11;
+  return MIN_ZOOM;
 }
 
 export default function DynamicRouteMap() {
@@ -63,6 +65,29 @@ export default function DynamicRouteMap() {
     min: null,
   });
 
+  // Interactive zoom & pan offsets (keeps map touch/pinch isolated from webpage)
+  const [zoomOffset, setZoomOffset] = useState(0);
+  const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
+  const gestureRef = useRef<{
+    mode: "none" | "drag" | "pinch";
+    startX: number;
+    startY: number;
+    startPanX: number;
+    startPanY: number;
+    startDist: number;
+    startZoomOffset: number;
+    moved: boolean;
+  }>({
+    mode: "none",
+    startX: 0,
+    startY: 0,
+    startPanX: 0,
+    startPanY: 0,
+    startDist: 0,
+    startZoomOffset: 0,
+    moved: false,
+  });
+
   useEffect(() => {
     const el = boxRef.current;
     if (!el) return;
@@ -71,6 +96,34 @@ export default function DynamicRouteMap() {
     const ro = new ResizeObserver(update);
     ro.observe(el);
     return () => ro.disconnect();
+  }, []);
+
+  // iOS Safari gesturestart / gesturechange guard + non-passive touchmove inside map
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+
+    const preventSafariGesture = (e: Event) => {
+      e.preventDefault();
+    };
+
+    const onTouchMoveNative = (e: TouchEvent) => {
+      if (e.touches.length >= 1) {
+        e.preventDefault();
+      }
+    };
+
+    el.addEventListener("gesturestart", preventSafariGesture, { passive: false });
+    el.addEventListener("gesturechange", preventSafariGesture, { passive: false });
+    el.addEventListener("gestureend", preventSafariGesture, { passive: false });
+    el.addEventListener("touchmove", onTouchMoveNative, { passive: false });
+
+    return () => {
+      el.removeEventListener("gesturestart", preventSafariGesture);
+      el.removeEventListener("gesturechange", preventSafariGesture);
+      el.removeEventListener("gestureend", preventSafariGesture);
+      el.removeEventListener("touchmove", onTouchMoveNative);
+    };
   }, []);
 
   const fetchRoute = useCallback(async (from: LatLng) => {
@@ -119,6 +172,8 @@ export default function DynamicRouteMap() {
       (pos) => {
         setCustomer({ lat: pos.coords.latitude, lng: pos.coords.longitude });
         setHasGps(true);
+        setZoomOffset(0);
+        setPanOffset({ x: 0, y: 0 });
         setLocating(false);
       },
       () => {
@@ -129,7 +184,8 @@ export default function DynamicRouteMap() {
     );
   }
 
-  const zoom = useMemo(() => pickZoom(customer, STORE, size.width, size.height), [customer, size]);
+  const baseZoom = useMemo(() => pickZoom(customer, STORE, size.width, size.height), [customer, size]);
+  const zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, baseZoom + zoomOffset));
 
   const center = useMemo(
     () => ({
@@ -139,7 +195,10 @@ export default function DynamicRouteMap() {
     [customer]
   );
 
-  const centerPx = useMemo(() => project(center.lat, center.lng, zoom), [center, zoom]);
+  const centerPx = useMemo(() => {
+    const p = project(center.lat, center.lng, zoom);
+    return { x: p.x - panOffset.x, y: p.y - panOffset.y };
+  }, [center, zoom, panOffset]);
 
   const toScreen = useCallback(
     (pt: LatLng) => {
@@ -186,14 +245,102 @@ export default function DynamicRouteMap() {
     })
     .join(" ");
 
+  function adjustZoom(delta: number) {
+    setZoomOffset((prev) => {
+      const nextZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, baseZoom + prev + delta));
+      return nextZoom - baseZoom;
+    });
+  }
+
+  function handleTouchStart(e: React.TouchEvent<HTMLDivElement>) {
+    if ((e.target as HTMLElement).closest("[data-map-control]")) return;
+    if (e.touches.length === 2) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      gestureRef.current = {
+        ...gestureRef.current,
+        mode: "pinch",
+        startDist: Math.hypot(dx, dy),
+        startZoomOffset: zoomOffset,
+        moved: true,
+      };
+    } else if (e.touches.length === 1) {
+      gestureRef.current = {
+        ...gestureRef.current,
+        mode: "drag",
+        startX: e.touches[0].clientX,
+        startY: e.touches[0].clientY,
+        startPanX: panOffset.x,
+        startPanY: panOffset.y,
+        moved: false,
+      };
+    }
+  }
+
+  function handleTouchMove(e: React.TouchEvent<HTMLDivElement>) {
+    const g = gestureRef.current;
+    if (g.mode === "pinch" && e.touches.length === 2 && g.startDist > 0) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const dist = Math.hypot(dx, dy);
+      const deltaZoom = Math.round(Math.log2(dist / g.startDist));
+      const clampedZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, baseZoom + g.startZoomOffset + deltaZoom));
+      setZoomOffset(clampedZoom - baseZoom);
+    } else if (g.mode === "drag" && e.touches.length === 1) {
+      const dx = e.touches[0].clientX - g.startX;
+      const dy = e.touches[0].clientY - g.startY;
+      if (Math.hypot(dx, dy) > 5) g.moved = true;
+      setPanOffset({ x: g.startPanX + dx, y: g.startPanY + dy });
+    }
+  }
+
+  function handleTouchEnd() {
+    gestureRef.current.mode = "none";
+  }
+
+  function handleMouseDown(e: React.MouseEvent<HTMLDivElement>) {
+    if ((e.target as HTMLElement).closest("[data-map-control]")) return;
+    gestureRef.current = {
+      ...gestureRef.current,
+      mode: "drag",
+      startX: e.clientX,
+      startY: e.clientY,
+      startPanX: panOffset.x,
+      startPanY: panOffset.y,
+      moved: false,
+    };
+  }
+
+  function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
+    const g = gestureRef.current;
+    if (g.mode !== "drag") return;
+    const dx = e.clientX - g.startX;
+    const dy = e.clientY - g.startY;
+    if (Math.hypot(dx, dy) > 5) g.moved = true;
+    setPanOffset({ x: g.startPanX + dx, y: g.startPanY + dy });
+  }
+
+  function handleMouseUp() {
+    gestureRef.current.mode = "none";
+  }
+
   function handleMapClick(e: React.MouseEvent<HTMLDivElement>) {
     if ((e.target as HTMLElement).closest("[data-map-control]")) return;
+    if (gestureRef.current.moved) {
+      gestureRef.current.moved = false;
+      return;
+    }
     const rect = e.currentTarget.getBoundingClientRect();
     const worldX = centerPx.x - size.width / 2 + (e.clientX - rect.left);
     const worldY = centerPx.y - size.height / 2 + (e.clientY - rect.top);
     setCustomer(unproject(worldX, worldY, zoom));
     setHasGps(false);
     setLocError(null);
+  }
+
+  function handleDoubleClick(e: React.MouseEvent<HTMLDivElement>) {
+    if ((e.target as HTMLElement).closest("[data-map-control]")) return;
+    adjustZoom(1);
   }
 
   return (
@@ -260,9 +407,25 @@ export default function DynamicRouteMap() {
         <div
           ref={boxRef}
           onClick={handleMapClick}
+          onDoubleClick={handleDoubleClick}
+          onMouseDown={handleMouseDown}
+          onMouseMove={handleMouseMove}
+          onMouseUp={handleMouseUp}
+          onMouseLeave={handleMouseUp}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          onTouchCancel={handleTouchEnd}
           role="region"
           aria-label="Interactive route map to DoctorCloth"
-          className="relative w-full h-[380px] md:h-[460px] rounded-2xl overflow-hidden border border-[#1B66D1]/20 bg-[#E8F1FC] shadow-lg cursor-crosshair select-none"
+          style={{
+            touchAction: "none",
+            overscrollBehavior: "contain",
+            WebkitUserSelect: "none",
+            userSelect: "none",
+            WebkitTouchCallout: "none",
+          }}
+          className="relative w-full h-[380px] md:h-[460px] rounded-2xl overflow-hidden border border-[#1B66D1]/20 bg-[#E8F1FC] shadow-lg cursor-grab active:cursor-grabbing touch-none select-none"
         >
           {tiles.map((t) => (
             <img
@@ -355,6 +518,31 @@ export default function DynamicRouteMap() {
             >
               Open in Google Maps Directions →
             </a>
+          </div>
+
+          {/* Accessible + / − Zoom Controls */}
+          <div
+            data-map-control
+            className="absolute bottom-4 left-4 z-20 flex flex-col rounded-xl bg-white/95 border border-[#0F172A]/12 shadow-md overflow-hidden"
+          >
+            <button
+              type="button"
+              onClick={() => adjustZoom(1)}
+              disabled={zoom >= MAX_ZOOM}
+              aria-label="Zoom in"
+              className="w-11 h-11 flex items-center justify-center font-jakarta font-bold text-lg text-[#0F172A] hover:bg-[#F3F6FA] disabled:opacity-35 border-b border-[#0F172A]/10 transition-colors"
+            >
+              +
+            </button>
+            <button
+              type="button"
+              onClick={() => adjustZoom(-1)}
+              disabled={zoom <= MIN_ZOOM}
+              aria-label="Zoom out"
+              className="w-11 h-11 flex items-center justify-center font-jakarta font-bold text-lg text-[#0F172A] hover:bg-[#F3F6FA] disabled:opacity-35 transition-colors"
+            >
+              −
+            </button>
           </div>
 
           {/* Required OSM Attribution */}

@@ -143,64 +143,65 @@ export default function BookingSection() {
   }
 
   const inputClass =
-    "w-full font-jakarta text-[0.95rem] px-4 py-3 rounded-xl border border-[#1B365D]/15 bg-white text-[#1B365D] placeholder:text-[#1B365D]/35 focus:outline-none focus:border-[#0B6CB5] transition-colors";
+    "w-full font-jakarta text-base px-4 py-3 min-h-[48px] rounded-xl border border-[#0F172A]/15 bg-[#F3F6FA] text-[#0F172A] placeholder:text-[#0F172A]/45 focus:outline-none focus:border-[#1B66D1] focus:bg-white transition-colors";
   const labelClass =
-    "font-jakarta text-[11px] font-semibold tracking-[0.18em] uppercase text-[#1B365D]/65 mb-2 block";
+    "font-jakarta text-[12px] font-bold tracking-[0.16em] uppercase text-[#0F172A]/75 mb-2 block";
 
   return (
-    <section id="book" className="relative py-16 sm:py-24 lg:py-32 bg-[#F6FAFE] overflow-hidden">
-      <div className="max-w-3xl mx-auto px-6 lg:px-10 relative z-10">
-        <div className="reveal flex items-center justify-center gap-4 mb-6">
-          <div className="w-10 h-px bg-[#0B6CB5]" />
-          <span className="font-jakarta text-[11px] font-medium tracking-[0.3em] uppercase text-[#1B365D]/50">
-            Book A Pickup
+    <section id="book" className="relative py-16 sm:py-24 bg-white overflow-hidden">
+      <div className="max-w-3xl mx-auto px-4 sm:px-8 relative z-10">
+        <div className="text-center mb-3">
+          <span className="font-jakarta text-[11px] font-bold tracking-[0.2em] uppercase text-[#1B66D1]">
+            ( BOOK A PICKUP )
           </span>
-          <div className="w-10 h-px bg-[#0B6CB5]" />
         </div>
         <h2
-          className="reveal font-cinzel text-[#1B365D] font-bold leading-tight mb-4 text-center"
-          style={{ fontSize: "clamp(2rem, 3.5vw, 2.8rem)" }}
+          className="font-jakarta font-extrabold text-[#0F172A] tracking-tight leading-tight mb-4 text-center"
+          style={{ fontSize: "clamp(1.9rem, 3.5vw, 2.75rem)" }}
         >
-          Schedule Doorstep Pickup
+          Schedule Your Laundry
         </h2>
-        <p className="reveal font-jakarta text-[#1B365D]/55 text-[0.93rem] leading-[1.75] max-w-md mx-auto text-center mb-10">
-          Pick your services, enter your exact building details, and confirm your time slot on WhatsApp.
+        <p className="font-jakarta text-[#0F172A]/70 text-base leading-relaxed max-w-md mx-auto text-center mb-10">
+          Pick a service and a pickup window. We'll confirm on WhatsApp and get moving.
         </p>
 
-        <div className="reveal flex items-center justify-center gap-2 sm:gap-3 mb-10">
+        {/* 3-Step Indicator (WashLab structure, DoctorCloth theme) */}
+        <div className="flex items-center justify-center gap-2 sm:gap-3 mb-10">
           {STEPS.map((label, i) => (
             <div key={label} className="flex items-center gap-2 sm:gap-3">
               <div className="flex flex-col items-center gap-1.5">
                 <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center font-cinzel text-xs font-bold border transition-colors duration-300 ${
+                  className={`w-9 h-9 rounded-full flex items-center justify-center font-jakarta text-xs font-bold border transition-colors duration-200 tabular-nums ${
                     i < step
-                      ? "bg-[#1B365D] border-[#1B365D] text-white"
+                      ? "bg-[#0B2252] border-[#0B2252] text-white"
                       : i === step
-                        ? "bg-[#0B6CB5] border-[#0B6CB5] text-white"
-                        : "bg-transparent border-[#1B365D]/15 text-[#1B365D]/30"
+                        ? "bg-[#1B66D1] border-[#1B66D1] text-white"
+                        : "bg-[#F3F6FA] border-[#0F172A]/15 text-[#0F172A]/45"
                   }`}
                 >
                   {i < step ? "✓" : i + 1}
                 </div>
                 <span
-                  className={`font-jakarta text-[10px] tracking-wide uppercase ${
-                    i <= step ? "text-[#1B365D] font-semibold" : "text-[#1B365D]/35"
+                  className={`font-jakarta text-[11px] tracking-wide uppercase ${
+                    i <= step ? "text-[#0F172A] font-bold" : "text-[#0F172A]/45"
                   }`}
                 >
                   {label}
                 </span>
               </div>
               {i < STEPS.length - 1 && (
-                <div className={`w-6 sm:w-10 h-px ${i < step ? "bg-[#1B365D]" : "bg-[#1B365D]/15"}`} />
+                <div className={`w-8 sm:w-12 h-px ${i < step ? "bg-[#0B2252]" : "bg-[#0F172A]/15"}`} />
               )}
             </div>
           ))}
         </div>
 
-        <form onSubmit={handleSubmit} className="reveal" noValidate>
+        <form onSubmit={handleSubmit} noValidate>
           {step === 0 && (
             <div>
-              <p className="font-jakarta text-[11px] text-[#1B365D]/45 mb-4">Select one or more services</p>
+              <p className="font-jakarta text-[13px] font-semibold text-[#0F172A]/65 mb-4">
+                Select one or more services
+              </p>
               <div className="grid sm:grid-cols-2 gap-4 mb-2">
                 {SERVICES.map((s) => {
                   const selected = form.services.includes(s.title);
@@ -210,59 +211,42 @@ export default function BookingSection() {
                       key={s.title}
                       onClick={() => toggleService(s.title)}
                       aria-pressed={selected}
-                      className={`service-card relative text-left border rounded-2xl p-5 transition-colors ${
-                        selected ? "bg-[#1B365D] border-[#1B365D]" : "bg-white border-[#1B365D]/10"
+                      className={`relative text-left border rounded-2xl p-5 transition-colors min-h-[48px] ${
+                        selected
+                          ? "bg-[#1B66D1] border-[#1B66D1] text-white shadow-md"
+                          : "bg-[#F3F6FA] border-[#0F172A]/10 text-[#0F172A] hover:border-[#1B66D1]/50"
                       }`}
                     >
                       <div
-                        className={`absolute top-4 right-4 w-5 h-5 rounded-md border flex items-center justify-center text-[10px] transition-colors ${
+                        className={`absolute top-4 right-4 w-5 h-5 rounded-md border flex items-center justify-center text-[11px] font-bold transition-colors ${
                           selected
-                            ? "bg-[#5CC2F2] border-[#5CC2F2] text-[#0F223D]"
-                            : "border-[#1B365D]/20 text-transparent"
+                            ? "bg-white border-white text-[#1B66D1]"
+                            : "border-[#0F172A]/20 text-transparent"
                         }`}
                       >
                         ✓
                       </div>
-                      <div className={`sc-icon text-xl mb-3 transition-colors ${selected ? "text-[#5CC2F2]" : "text-[#0B6CB5]"}`}>
-                        {s.icon}
-                      </div>
-                      <h3
-                        className={`sc-title font-cinzel font-semibold text-[0.88rem] mb-1.5 leading-snug transition-colors pr-6 ${
-                          selected ? "text-white" : "text-[#1B365D]"
-                        }`}
-                      >
+                      <div className={`text-xl mb-2.5 ${selected ? "text-white" : "text-[#1B66D1]"}`}>{s.icon}</div>
+                      <h3 className={`font-jakarta font-bold text-base mb-1.5 pr-6 ${selected ? "text-white" : "text-[#0F172A]"}`}>
                         {s.title}
                       </h3>
-                      <p
-                        className={`sc-desc font-jakarta text-[0.78rem] leading-[1.6] transition-colors ${
-                          selected ? "text-white/70" : "text-[#1B365D]/55"
-                        }`}
-                      >
+                      <p className={`font-jakarta text-[14px] leading-relaxed ${selected ? "text-white/85" : "text-[#0F172A]/65"}`}>
                         {s.desc}
                       </p>
-                      <p
-                        className={`sc-meta font-jakarta text-[0.75rem] font-semibold mt-2.5 ${
-                          selected ? "text-[#5CC2F2]" : "text-[#0B6CB5]"
-                        }`}
-                      >
+                      <p className={`font-jakarta text-[13px] font-bold mt-2.5 tabular-nums ${selected ? "text-[#E8F1FC]" : "text-[#1B66D1]"}`}>
                         {s.rateUnit} · {s.turnaround}
                       </p>
                     </button>
                   );
                 })}
               </div>
-              {errors.services && <p className="font-jakarta text-[12px] text-[#B3261E] mb-4">{errors.services}</p>}
-              <div className="flex items-center justify-between mt-6">
-                <p className="font-jakarta text-[0.85rem] text-[#1B365D]/65">
-                  {selectedServices.length > 0
-                    ? `${selectedServices.length} service${selectedServices.length > 1 ? "s" : ""} selected`
-                    : "No services selected"}
+              {errors.services && <p className="font-jakarta text-[13px] font-semibold text-[#B3261E] mb-4">{errors.services}</p>}
+
+              <div className="flex items-center justify-between mt-6 pt-4 border-t border-[#0F172A]/08">
+                <p className="font-jakarta text-[15px] font-medium text-[#0F172A]/75 tabular-nums">
+                  {selectedServices.length > 0 ? `${selectedServices.length} selected` : "No services selected"}
                 </p>
-                <button
-                  type="button"
-                  onClick={goNext}
-                  className="btn-primary px-8 py-4 rounded-full font-jakarta text-[13px] font-semibold tracking-wide"
-                >
+                <button type="button" onClick={goNext} className="btn-brand px-8 font-jakarta text-[15px] font-bold">
                   Continue
                 </button>
               </div>
@@ -270,7 +254,7 @@ export default function BookingSection() {
           )}
 
           {step === 1 && (
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="bg-[#F3F6FA]/60 border border-[#0F172A]/10 rounded-2xl p-5 sm:p-7 grid sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="dc-name" className={labelClass}>
                   Name
@@ -284,12 +268,12 @@ export default function BookingSection() {
                   className={inputClass}
                   aria-invalid={Boolean(errors.name)}
                 />
-                {errors.name && <p className="font-jakarta text-[12px] text-[#B3261E] mt-1">{errors.name}</p>}
+                {errors.name && <p className="font-jakarta text-[13px] font-semibold text-[#B3261E] mt-1">{errors.name}</p>}
               </div>
 
               <div>
                 <label htmlFor="dc-phone" className={labelClass}>
-                  Phone / WhatsApp
+                  Phone
                 </label>
                 <input
                   id="dc-phone"
@@ -300,7 +284,7 @@ export default function BookingSection() {
                   className={inputClass}
                   aria-invalid={Boolean(errors.phone)}
                 />
-                {errors.phone && <p className="font-jakarta text-[12px] text-[#B3261E] mt-1">{errors.phone}</p>}
+                {errors.phone && <p className="font-jakarta text-[13px] font-semibold text-[#B3261E] mt-1">{errors.phone}</p>}
               </div>
 
               <div>
@@ -316,7 +300,7 @@ export default function BookingSection() {
                   className={inputClass}
                   aria-invalid={Boolean(errors.flatVilla)}
                 />
-                {errors.flatVilla && <p className="font-jakarta text-[12px] text-[#B3261E] mt-1">{errors.flatVilla}</p>}
+                {errors.flatVilla && <p className="font-jakarta text-[13px] font-semibold text-[#B3261E] mt-1">{errors.flatVilla}</p>}
               </div>
 
               <div>
@@ -332,9 +316,7 @@ export default function BookingSection() {
                   className={inputClass}
                   aria-invalid={Boolean(errors.buildingName)}
                 />
-                {errors.buildingName && (
-                  <p className="font-jakarta text-[12px] text-[#B3261E] mt-1">{errors.buildingName}</p>
-                )}
+                {errors.buildingName && <p className="font-jakarta text-[13px] font-semibold text-[#B3261E] mt-1">{errors.buildingName}</p>}
               </div>
 
               <div>
@@ -350,7 +332,7 @@ export default function BookingSection() {
                   className={inputClass}
                   aria-invalid={Boolean(errors.street)}
                 />
-                {errors.street && <p className="font-jakarta text-[12px] text-[#B3261E] mt-1">{errors.street}</p>}
+                {errors.street && <p className="font-jakarta text-[13px] font-semibold text-[#B3261E] mt-1">{errors.street}</p>}
               </div>
 
               <div>
@@ -366,7 +348,7 @@ export default function BookingSection() {
                   className={inputClass}
                   aria-invalid={Boolean(errors.area)}
                 />
-                {errors.area && <p className="font-jakarta text-[12px] text-[#B3261E] mt-1">{errors.area}</p>}
+                {errors.area && <p className="font-jakarta text-[13px] font-semibold text-[#B3261E] mt-1">{errors.area}</p>}
               </div>
 
               <div className="sm:col-span-2">
@@ -383,7 +365,7 @@ export default function BookingSection() {
                 />
               </div>
 
-              <div className="sm:col-span-2 mt-1">
+              <div className="sm:col-span-2">
                 <span className={labelClass}>Pickup Date &amp; Time (9:30 AM – 11:00 PM)</span>
                 <DatePicker
                   selectedDate={pickupDate}
@@ -397,22 +379,14 @@ export default function BookingSection() {
                     setErrors((e) => ({ ...e, slot: undefined }));
                   }}
                 />
-                {errors.slot && <p className="font-jakarta text-[12px] text-[#B3261E] mt-2">{errors.slot}</p>}
+                {errors.slot && <p className="font-jakarta text-[13px] font-semibold text-[#B3261E] mt-2">{errors.slot}</p>}
               </div>
 
               <div className="sm:col-span-2 flex items-center justify-between mt-2">
-                <button
-                  type="button"
-                  onClick={goBack}
-                  className="btn-outline px-7 py-3.5 rounded-full font-jakarta text-[13px] font-semibold tracking-wide"
-                >
+                <button type="button" onClick={goBack} className="btn-outline px-7 font-jakarta text-[14px] font-bold">
                   Back
                 </button>
-                <button
-                  type="button"
-                  onClick={goNext}
-                  className="btn-primary px-8 py-4 rounded-full font-jakarta text-[13px] font-semibold tracking-wide"
-                >
+                <button type="button" onClick={goNext} className="btn-brand px-8 font-jakarta text-[15px] font-bold">
                   Continue
                 </button>
               </div>
@@ -421,51 +395,44 @@ export default function BookingSection() {
 
           {step === 2 && (
             <div>
-              <div className="border border-[#1B365D]/10 bg-white rounded-3xl p-8 mb-8">
-                <div className="font-jakarta text-[10px] tracking-[0.25em] uppercase text-[#1B365D]/45 mb-5">
+              <div className="border border-[#0F172A]/10 bg-[#F3F6FA] rounded-2xl p-6 sm:p-8 mb-6">
+                <div className="font-jakarta text-[11px] font-bold tracking-[0.2em] uppercase text-[#1B66D1] mb-5">
                   Booking Summary
                 </div>
                 <dl className="grid sm:grid-cols-2 gap-5">
                   <div>
-                    <dt className="font-jakarta text-[11px] text-[#1B365D]/50 mb-1">Services</dt>
-                    <dd className="font-jakarta text-[0.9rem] font-semibold text-[#1B365D]">
+                    <dt className="font-jakarta text-[12px] text-[#0F172A]/55 mb-1">Services</dt>
+                    <dd className="font-jakarta text-base font-bold text-[#0F172A]">
                       {selectedServices.map((s) => s.title).join(", ")}
                     </dd>
                   </div>
                   <div>
-                    <dt className="font-jakarta text-[11px] text-[#1B365D]/50 mb-1">Name</dt>
-                    <dd className="font-jakarta text-[0.9rem] font-semibold text-[#1B365D]">{form.name}</dd>
+                    <dt className="font-jakarta text-[12px] text-[#0F172A]/55 mb-1">Name</dt>
+                    <dd className="font-jakarta text-base font-bold text-[#0F172A]">{form.name}</dd>
                   </div>
                   <div>
-                    <dt className="font-jakarta text-[11px] text-[#1B365D]/50 mb-1">Phone</dt>
-                    <dd className="font-jakarta text-[0.9rem] font-semibold text-[#1B365D]">{form.phone}</dd>
+                    <dt className="font-jakarta text-[12px] text-[#0F172A]/55 mb-1">Phone</dt>
+                    <dd className="font-jakarta text-base font-bold text-[#0F172A] tabular-nums">{form.phone}</dd>
                   </div>
                   <div>
-                    <dt className="font-jakarta text-[11px] text-[#1B365D]/50 mb-1">Pickup Slot</dt>
-                    <dd className="font-jakarta text-[0.9rem] font-semibold text-[#1B365D]">
+                    <dt className="font-jakarta text-[12px] text-[#0F172A]/55 mb-1">Pickup Slot</dt>
+                    <dd className="font-jakarta text-base font-bold text-[#0F172A] tabular-nums">
                       {pickupDate?.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} ·{" "}
                       {pickupWindow}
                     </dd>
                   </div>
                   <div className="sm:col-span-2">
-                    <dt className="font-jakarta text-[11px] text-[#1B365D]/50 mb-1">Pickup Address</dt>
-                    <dd className="font-jakarta text-[0.9rem] font-semibold text-[#1B365D]">{formatAddress()}</dd>
+                    <dt className="font-jakarta text-[12px] text-[#0F172A]/55 mb-1">Pickup Address</dt>
+                    <dd className="font-jakarta text-base font-bold text-[#0F172A]">{formatAddress()}</dd>
                   </div>
                 </dl>
               </div>
 
               <div className="flex flex-col sm:flex-row items-center gap-4 justify-between">
-                <button
-                  type="button"
-                  onClick={goBack}
-                  className="btn-outline w-full sm:w-auto px-7 py-3.5 rounded-full font-jakarta text-[13px] font-semibold tracking-wide"
-                >
+                <button type="button" onClick={goBack} className="btn-outline w-full sm:w-auto px-7 font-jakarta text-[14px] font-bold">
                   Back
                 </button>
-                <button
-                  type="submit"
-                  className="btn-wa w-full sm:w-auto flex items-center justify-center gap-2.5 px-8 py-4 rounded-full font-jakarta text-[13px] font-semibold tracking-wide"
-                >
+                <button type="submit" className="btn-wa w-full sm:w-auto flex items-center justify-center gap-2.5 px-8 font-jakarta text-[15px] font-bold">
                   Confirm on WhatsApp
                 </button>
               </div>
@@ -473,8 +440,8 @@ export default function BookingSection() {
           )}
 
           {confirmedId && (
-            <p className="font-jakarta text-[0.85rem] text-[#1B365D]/65 text-center mt-6">
-              Order <span className="font-semibold text-[#1B365D]">{confirmedId}</span> created. Track it below.
+            <p className="font-jakarta text-base text-[#0F172A]/80 text-center mt-6">
+              Order <span className="font-bold text-[#1B66D1] tabular-nums">{confirmedId}</span> confirmed. Tracking below.
             </p>
           )}
         </form>

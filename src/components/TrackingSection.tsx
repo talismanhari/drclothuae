@@ -59,24 +59,24 @@ export default function TrackingSection() {
   const pastOrders = recent.filter((o) => getOrderStatus(o.createdAt).stageIndex === STAGES.length - 1);
 
   return (
-    <section id="track" className="relative py-16 sm:py-24 lg:py-36 bg-white overflow-hidden">
+    <section id="track" className="relative py-14 sm:py-20 bg-[#F8F7F2] overflow-hidden">
       <div className="max-w-3xl mx-auto px-6 lg:px-10 relative z-10">
-        <div className="reveal flex items-center justify-center gap-4 mb-6">
-          <div className="w-10 h-px bg-[#0B6CB5]" />
-          <span className="font-jakarta text-[11px] font-medium tracking-[0.3em] uppercase text-[#1B365D]/45">
+        <div className="flex items-center justify-center gap-4 mb-6">
+          <div className="w-10 h-px bg-[#1B66D1]" />
+          <span className="font-jakarta text-[11px] font-medium tracking-[0.3em] uppercase text-[#0F172A]/45">
             Order Tracking
           </span>
-          <div className="w-10 h-px bg-[#0B6CB5]" />
+          <div className="w-10 h-px bg-[#1B66D1]" />
         </div>
-        <h2 className="reveal font-cinzel text-[#1B365D] font-bold leading-tight mb-4 text-center" style={{ fontSize: "clamp(2rem, 3.5vw, 2.8rem)" }}>
+        <h2 className="font-jakarta font-bold text-[#0F172A] font-bold leading-tight mb-4 text-center" style={{ fontSize: "clamp(2rem, 3.5vw, 2.8rem)" }}>
           Track Your Laundry
         </h2>
-        <p className="reveal font-jakarta text-[#1B365D]/50 text-[0.93rem] leading-[1.75] max-w-md mx-auto text-center mb-10">
+        <p className="font-jakarta text-[#0F172A]/50 text-[0.93rem] leading-[1.75] max-w-md mx-auto text-center mb-10">
           Enter your order code to see exactly where your garments are, from pickup to doorstep return.
         </p>
 
         <form
-          className="reveal flex flex-col sm:flex-row gap-3 mb-10"
+          className="flex flex-col sm:flex-row gap-3 mb-10"
           onSubmit={(e) => {
             e.preventDefault();
             handleTrack(inputId);
@@ -92,27 +92,27 @@ export default function TrackingSection() {
               value={inputId}
               onChange={(e) => setInputId(e.target.value)}
               placeholder="e.g. DC-4821"
-              className="w-full font-jakarta text-[0.95rem] px-5 py-3.5 rounded-2xl border border-[#1B365D]/15 bg-[#F6FAFE] text-[#1B365D] placeholder:text-[#1B365D]/35 focus:outline-none focus:border-[#1B365D]/40 transition-colors"
+              className="w-full font-jakarta text-[0.95rem] px-5 py-3.5 rounded-2xl border border-[#0F172A]/15 bg-[#F8F7F2] text-[#0F172A] placeholder:text-[#0F172A]/35 focus:outline-none focus:border-[#0F172A]/40 transition-colors"
             />
           </div>
           <button
             type="submit"
-            className="btn-primary px-7 py-3.5 rounded-2xl font-jakarta text-[13px] font-semibold tracking-wide"
+            className="btn-brand px-7 py-3.5 rounded-2xl font-jakarta text-[13px] font-semibold tracking-wide"
           >
             Track Order
           </button>
         </form>
 
         {order && status && (
-          <div className="pop-in border border-[#1B365D]/08 rounded-3xl p-5 sm:p-8 mb-10">
+          <div className="pop-in border border-[#0F172A]/08 rounded-3xl p-5 sm:p-8 mb-10">
             <div className="flex items-center justify-between gap-3 mb-8">
               <div>
-                <div className="font-jakarta text-[10px] tracking-[0.25em] uppercase text-[#1B365D]/40 mb-1">Order</div>
-                <div className="font-cinzel font-bold text-[#1B365D] text-lg">{order.id}</div>
+                <div className="font-jakarta text-[10px] tracking-[0.25em] uppercase text-[#0F172A]/40 mb-1">Order</div>
+                <div className="font-jakarta font-bold font-bold text-[#0F172A] text-lg">{order.id}</div>
               </div>
               <div className="text-right min-w-0">
-                <div className="font-jakarta text-[10px] tracking-[0.25em] uppercase text-[#1B365D]/40 mb-1">Service</div>
-                <div className="font-jakarta font-semibold text-[#1B365D] text-[0.8rem] sm:text-[0.9rem] break-words">{order.service}</div>
+                <div className="font-jakarta text-[10px] tracking-[0.25em] uppercase text-[#0F172A]/40 mb-1">Service</div>
+                <div className="font-jakarta font-semibold text-[#0F172A] text-[0.8rem] sm:text-[0.9rem] break-words">{order.service}</div>
               </div>
             </div>
             <OrderTimeline status={status} />
@@ -122,7 +122,7 @@ export default function TrackingSection() {
                 <button
                   type="button"
                   onClick={() => setSimulatedStage((s) => Math.min((s ?? status.stageIndex) + 1, STAGES.length - 1))}
-                  className="font-jakarta text-[11px] text-[#1B365D]/30 hover:text-[#1B365D]/60 underline underline-offset-2 transition-colors"
+                  className="font-jakarta text-[11px] text-[#0F172A]/30 hover:text-[#0F172A]/60 underline underline-offset-2 transition-colors"
                 >
                   Simulate next stage →
                 </button>
@@ -136,7 +136,7 @@ export default function TrackingSection() {
             <button
               type="button"
               onClick={() => setShowHistory((v) => !v)}
-              className="font-jakarta text-[10px] tracking-[0.25em] uppercase text-[#1B365D]/40 hover:text-[#1B365D]/70 transition-colors mb-4 block mx-auto"
+              className="font-jakarta text-[10px] tracking-[0.25em] uppercase text-[#0F172A]/40 hover:text-[#0F172A]/70 transition-colors mb-4 block mx-auto"
             >
               {showHistory ? "Hide" : "View"} order history on this device ({recent.length})
             </button>
@@ -147,7 +147,7 @@ export default function TrackingSection() {
                   <button
                     key={o.id}
                     onClick={() => handleTrack(o.id)}
-                    className="font-jakarta text-[12px] font-semibold px-4 py-2 rounded-full border border-[#1B365D]/12 text-[#1B365D]/70 hover:border-[#1B365D]/35 hover:text-[#1B365D] transition-colors"
+                    className="font-jakarta text-[12px] font-semibold px-4 py-2 rounded-full border border-[#0F172A]/12 text-[#0F172A]/70 hover:border-[#0F172A]/35 hover:text-[#0F172A] transition-colors"
                   >
                     {o.id}
                   </button>
@@ -159,7 +159,7 @@ export default function TrackingSection() {
               <div className="grid sm:grid-cols-2 gap-4">
                 {activeOrders.length > 0 && (
                   <div className="sm:col-span-2">
-                    <div className="font-jakarta text-[10px] tracking-[0.2em] uppercase text-[#1B365D]/40 mb-2">Active Orders</div>
+                    <div className="font-jakarta text-[10px] tracking-[0.2em] uppercase text-[#0F172A]/40 mb-2">Active Orders</div>
                     <div className="flex flex-col gap-2">
                       {activeOrders.map((o) => {
                         const s = getOrderStatus(o.createdAt);
@@ -167,17 +167,17 @@ export default function TrackingSection() {
                           <button
                             key={o.id}
                             onClick={() => handleTrack(o.id)}
-                            className="w-full flex items-center justify-between gap-3 px-5 py-3.5 rounded-2xl border border-[#1B365D]/10 hover:border-[#1B365D]/30 transition-colors text-left"
+                            className="w-full flex items-center justify-between gap-3 px-5 py-3.5 rounded-2xl border border-[#0F172A]/10 hover:border-[#0F172A]/30 transition-colors text-left"
                           >
                             <div>
-                              <div className="font-cinzel font-bold text-[#1B365D] text-[0.85rem]">{o.id}</div>
-                              <div className="font-jakarta text-[12px] text-[#1B365D]/50">
+                              <div className="font-jakarta font-bold font-bold text-[#0F172A] text-[0.85rem]">{o.id}</div>
+                              <div className="font-jakarta text-[12px] text-[#0F172A]/50">
                                 {o.service} · {new Date(o.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
                               </div>
                             </div>
                             <div className="text-right shrink-0">
-                              <div className="font-jakarta text-[12px] font-semibold text-[#0B6CB5]">{s.stageLabel}</div>
-                              <div className="font-jakarta text-[12px] text-[#1B365D]/60">{o.price > 0 ? `AED ${o.price}` : "Quote at pickup"}</div>
+                              <div className="font-jakarta text-[12px] font-semibold text-[#1B66D1]">{s.stageLabel}</div>
+                              <div className="font-jakarta text-[12px] text-[#0F172A]/60">{o.price > 0 ? `AED ${o.price}` : "Quote at pickup"}</div>
                             </div>
                           </button>
                         );
@@ -188,23 +188,23 @@ export default function TrackingSection() {
 
                 {pastOrders.length > 0 && (
                   <div className="sm:col-span-2">
-                    <div className="font-jakarta text-[10px] tracking-[0.2em] uppercase text-[#1B365D]/40 mb-2">Past Orders</div>
+                    <div className="font-jakarta text-[10px] tracking-[0.2em] uppercase text-[#0F172A]/40 mb-2">Past Orders</div>
                     <div className="flex flex-col gap-2">
                       {pastOrders.map((o) => (
                         <button
                           key={o.id}
                           onClick={() => handleTrack(o.id)}
-                          className="w-full flex items-center justify-between gap-3 px-5 py-3.5 rounded-2xl border border-[#1B365D]/08 hover:border-[#1B365D]/25 transition-colors text-left"
+                          className="w-full flex items-center justify-between gap-3 px-5 py-3.5 rounded-2xl border border-[#0F172A]/08 hover:border-[#0F172A]/25 transition-colors text-left"
                         >
                           <div>
-                            <div className="font-cinzel font-bold text-[#1B365D] text-[0.85rem]">{o.id}</div>
-                            <div className="font-jakarta text-[12px] text-[#1B365D]/50">
+                            <div className="font-jakarta font-bold font-bold text-[#0F172A] text-[0.85rem]">{o.id}</div>
+                            <div className="font-jakarta text-[12px] text-[#0F172A]/50">
                               {o.service} · {new Date(o.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
                             </div>
                           </div>
                           <div className="text-right shrink-0">
-                            <div className="font-jakarta text-[12px] font-semibold text-[#1B365D]/60">Delivered</div>
-                            <div className="font-jakarta text-[12px] text-[#1B365D]/60">{o.price > 0 ? `AED ${o.price}` : "Quote at pickup"}</div>
+                            <div className="font-jakarta text-[12px] font-semibold text-[#0F172A]/60">Delivered</div>
+                            <div className="font-jakarta text-[12px] text-[#0F172A]/60">{o.price > 0 ? `AED ${o.price}` : "Quote at pickup"}</div>
                           </div>
                         </button>
                       ))}

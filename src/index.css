@@ -191,19 +191,18 @@ section[id] {
 
 /* ── Subtle Geometric Background Texture ── */
 .dc-pattern-light {
-  background-image: url('/pattern.jpg');
+  background-image: url('/bg-pattern.jpg');
   background-repeat: repeat;
-  background-size: 360px auto;
-  filter: contrast(2.8) brightness(0.92);
-  opacity: 0.22;
+  background-size: 280px 280px;
+  opacity: 0.35;
   mix-blend-mode: multiply;
 }
 .dc-pattern-dark {
-  background-image: url('/pattern.jpg');
+  background-image: url('/bg-pattern.jpg');
   background-repeat: repeat;
-  background-size: 360px auto;
-  filter: invert(1) contrast(2.5);
-  opacity: 0.14;
+  background-size: 280px 280px;
+  filter: invert(1);
+  opacity: 0.18;
   mix-blend-mode: screen;
 }
 

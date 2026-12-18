@@ -290,6 +290,7 @@ export default function BookingSection() {
 
   return (
     <section id="book" className="relative py-16 sm:py-24 bg-gradient-to-b from-white via-[#F4F8FE] to-white overflow-hidden">
+      <div aria-hidden="true" className="dc-pattern-light pointer-events-none select-none absolute inset-0 z-0" />
       <div className="max-w-4xl mx-auto px-4 sm:px-8 relative z-10">
         <div className="text-center mb-2.5">
           <span className="font-jakarta text-[11px] font-bold tracking-[0.2em] uppercase text-[#1B66D1]">

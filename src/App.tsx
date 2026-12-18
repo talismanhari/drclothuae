@@ -191,7 +191,6 @@ export default function App() {
 
   return (
     <div className="relative min-h-dvh bg-white text-[#0F172A] overflow-x-clip">
-      <div aria-hidden="true" className="dc-pattern-light pointer-events-none select-none fixed inset-0 z-[5]" />
       <a href="#main" className="skip-link">
         Skip to content
       </a>
@@ -412,6 +411,7 @@ export default function App() {
           ABOUT / HOTLINE (WashLab Structure)
       ════════════════════════════════════════ */}
       <section className="relative py-16 sm:py-24 bg-white overflow-hidden">
+        <div aria-hidden="true" className="dc-pattern-light pointer-events-none select-none absolute inset-0 z-0" />
         <div className="max-w-7xl mx-auto px-4 sm:px-8 relative z-10">
           <div className="flex items-center gap-4 mb-10">
             <div className="w-10 h-px bg-[#1B66D1]" />
@@ -667,6 +667,7 @@ export default function App() {
           SERVICES GRID (WashLab Structure)
       ════════════════════════════════════════ */}
       <section id="services" className="relative py-16 sm:py-24 bg-[#F3F6FA] overflow-hidden">
+        <div aria-hidden="true" className="dc-pattern-light pointer-events-none select-none absolute inset-0 z-0" />
         <div className="max-w-7xl mx-auto px-4 sm:px-8 relative z-10">
           <div className="flex items-center gap-4 mb-4">
             <div className="w-10 h-px bg-[#1B66D1]" />
@@ -797,6 +798,7 @@ export default function App() {
           PRICING (WashLab 3-Card Tiered Layout)
       ════════════════════════════════════════ */}
       <section id="pricing" className="relative py-16 sm:py-24 bg-[#F8FAFC] overflow-hidden">
+        <div aria-hidden="true" className="dc-pattern-light pointer-events-none select-none absolute inset-0 z-0" />
         <div className="max-w-6xl mx-auto px-4 sm:px-8 relative z-10">
           {/* Minimal Centered Header */}
           <div className="text-center mb-12 sm:mb-14">
@@ -964,6 +966,7 @@ export default function App() {
           TESTIMONIALS (WashLab Structure)
       ════════════════════════════════════════ */}
       <section className="relative py-16 sm:py-24 bg-white overflow-hidden">
+        <div aria-hidden="true" className="dc-pattern-light pointer-events-none select-none absolute inset-0 z-0" />
         <div className="max-w-6xl mx-auto px-4 sm:px-8 relative z-10">
           <div className="flex items-center justify-center gap-4 mb-4">
             <div className="w-10 h-px bg-[#1B66D1]" />

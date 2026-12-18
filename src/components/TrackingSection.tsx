@@ -60,6 +60,7 @@ export default function TrackingSection() {
 
   return (
     <section id="track" className="relative py-14 sm:py-20 bg-[#F8F7F2] overflow-hidden">
+      <div aria-hidden="true" className="dc-pattern-light pointer-events-none select-none absolute inset-0 z-0" />
       <div className="max-w-3xl mx-auto px-6 lg:px-10 relative z-10">
         <div className="flex items-center justify-center gap-4 mb-6">
           <div className="w-10 h-px bg-[#1B66D1]" />

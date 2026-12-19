@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import {
   ESTIMATED_PRICE_DISCLAIMER,
   GARMENT_RATES,
@@ -74,6 +74,8 @@ export default function BookingSection() {
   const [confirmedOrder, setConfirmedOrder] = useState<{
     id: string;
     waUrl: string;
+    name: string;
+    phone: string;
     slot: string;
     service: string;
     finish: FinishOption;
@@ -82,13 +84,6 @@ export default function BookingSection() {
     estimatedTotal: number;
   } | null>(null);
   const [copiedId, setCopiedId] = useState(false);
-  const confirmedRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (confirmedOrder) {
-      confirmedRef.current?.focus({ preventScroll: true });
-    }
-  }, [confirmedOrder]);
 
   const selectedServices = SERVICES.filter((s) => form.services.includes(s.title));
 
@@ -218,6 +213,9 @@ export default function BookingSection() {
     e.preventDefault();
     e.stopPropagation();
     if (confirmedOrder) return;
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
     const step0Errors = validateStep(0);
     if (Object.keys(step0Errors).length > 0) {
       setErrors(step0Errors);
@@ -274,6 +272,8 @@ export default function BookingSection() {
     setConfirmedOrder({
       id: order.id,
       waUrl: buildWhatsAppUrl(message),
+      name: order.name,
+      phone: order.phone,
       slot: slotLabel,
       service: serviceLabel,
       finish: form.finish,
@@ -388,11 +388,7 @@ export default function BookingSection() {
           </nav>
 
           {confirmedOrder ? (
-            <div
-              ref={confirmedRef}
-              tabIndex={-1}
-              className="rounded-2xl border border-[#1B66D1]/20 bg-gradient-to-br from-[#F4F8FE] via-white to-[#F4F8FE] p-6 sm:p-8 text-center min-h-[420px] flex flex-col justify-center focus:outline-none"
-            >
+            <div className="rounded-2xl border border-[#1B66D1]/20 bg-gradient-to-br from-[#F4F8FE] via-white to-[#F4F8FE] p-6 sm:p-8 text-center min-h-[520px] flex flex-col justify-center">
               <div className="w-12 h-12 rounded-full bg-[#1B66D1] text-white flex items-center justify-center mx-auto mb-4 shadow-md shadow-[#1B66D1]/25 text-lg font-bold">
                 ✓
               </div>
@@ -406,6 +402,12 @@ export default function BookingSection() {
 
               <div className="max-w-md mx-auto bg-white rounded-2xl border border-[#0F172A]/08 p-4 mb-6 text-left space-y-2 font-jakarta text-[13px]">
                 <div className="flex justify-between gap-3">
+                  <span className="text-[#0F172A]/55">Customer</span>
+                  <span className="font-semibold text-[#0F172A] text-right">
+                    {confirmedOrder.name} · <span className="tabular-nums">{confirmedOrder.phone}</span>
+                  </span>
+                </div>
+                <div className="flex justify-between gap-3">
                   <span className="text-[#0F172A]/55">Service</span>
                   <span className="font-semibold text-[#0F172A] text-right">
                     {confirmedOrder.service} · {confirmedOrder.finish}
@@ -414,6 +416,10 @@ export default function BookingSection() {
                 <div className="flex justify-between gap-3">
                   <span className="text-[#0F172A]/55">Pickup Slot</span>
                   <span className="font-semibold text-[#0F172A] text-right tabular-nums">{confirmedOrder.slot}</span>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span className="text-[#0F172A]/55 shrink-0">Address</span>
+                  <span className="font-semibold text-[#0F172A] text-right">{confirmedOrder.address}</span>
                 </div>
                 {confirmedOrder.totalPieces > 0 && (
                   <div className="flex justify-between gap-3 pt-2 border-t border-[#0F172A]/08">
@@ -870,7 +876,7 @@ export default function BookingSection() {
                   <div className="bg-[#F6F8FC] border border-[#0F172A]/10 rounded-2xl p-4 sm:p-6">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                       <h3 className="font-jakarta text-[14px] font-bold text-[#0F172A]">
-                        2. Pickup Date &amp; Time <span className="font-medium text-[#0F172A]/50">(9:30 AM – 11:00 PM)</span>
+                        2. Pickup Date &amp; Time <span className="font-medium text-[#0F172A]/50">(6:00 PM – 10:00 PM)</span>
                       </h3>
                       {pickupDate && pickupWindow && (
                         <span className="font-jakarta text-[12px] font-bold text-[#1B66D1] bg-[#E8F1FC] px-3 py-1 rounded-full tabular-nums">

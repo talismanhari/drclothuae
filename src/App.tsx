@@ -15,6 +15,7 @@ import BundleOffersCarousel from "@/components/BundleOffersCarousel";
 import ChatBot from "@/components/ChatBot";
 import InteractiveBubbles from "@/components/InteractiveBubbles";
 import ChristmasSnowOverlay, { ChristmasFooterFrost, ChristmasLogoHat } from "@/components/ChristmasSnowOverlay";
+import CollaboratorCard from "@/components/CollaboratorCard";
 import DynamicRouteMap from "@/components/DynamicRouteMap";
 import logo from "@/assets/logo.png";
 
@@ -189,8 +190,6 @@ export default function App() {
     ["Contact", "#contact"],
   ];
 
-  const featuredTestimonial = testimonials[0] ?? SEED_TESTIMONIALS[0];
-
   return (
     <div className="relative min-h-dvh bg-white text-[#0F172A] overflow-x-clip">
       <ChristmasSnowOverlay />
@@ -344,71 +343,9 @@ export default function App() {
             </a>
           </div>
 
-          {/* Aligned 3-Column Trust Card + Flanking Pills */}
-          <div className="w-full max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-            <div className="hidden lg:flex lg:col-span-3 flex-col gap-3.5 items-end">
-              {[
-                { icon: "⊛", label: "Wash & Fold" },
-                { icon: "◈", label: "Dry Cleaning" },
-                { icon: "◎", label: "Steam Pressing" },
-              ].map((b) => (
-                <div
-                  key={b.label}
-                  className="bg-white/95 rounded-full px-4 py-2.5 shadow-md flex items-center gap-2.5 text-[#0F172A] font-jakarta text-[13px] font-semibold"
-                >
-                  <span className="w-7 h-7 rounded-full bg-[#E8F1FC] text-[#1B66D1] flex items-center justify-center text-sm">
-                    {b.icon}
-                  </span>
-                  <span>{b.label}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="lg:col-span-6 w-full">
-              <div className="bg-white rounded-2xl shadow-2xl border border-white p-6 sm:p-7 text-center">
-                <p className="font-jakarta text-[#0F172A]/85 text-[15px] sm:text-base leading-relaxed mb-5">
-                  "{featuredTestimonial.quote}"
-                </p>
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4 border-t border-[#0F172A]/08">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-full bg-[#E8F1FC] text-[#1B66D1] font-bold flex items-center justify-center text-xs shrink-0">
-                      {featuredTestimonial.name
-                        .split(" ")
-                        .map((n) => n[0])
-                        .slice(0, 2)
-                        .join("")}
-                    </div>
-                    <div className="text-left">
-                      <div className="font-jakarta font-bold text-[#0F172A] text-[14px]">
-                        {featuredTestimonial.name}
-                      </div>
-                      <div className="font-jakarta text-[#0F172A]/60 text-[12px]">
-                        {featuredTestimonial.role}
-                      </div>
-                    </div>
-                  </div>
-                  <span className="text-[#1B66D1] font-bold text-sm shrink-0">★★★★★</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="hidden lg:flex lg:col-span-3 flex-col gap-3.5 items-start">
-              {[
-                { icon: "⏱", label: "24h Turnaround" },
-                { icon: "✓", label: "Care-Label Check" },
-                { icon: "☼", label: "9:30 AM – 11 PM" },
-              ].map((b) => (
-                <div
-                  key={b.label}
-                  className="bg-white/95 rounded-full px-4 py-2.5 shadow-md flex items-center gap-2.5 text-[#0F172A] font-jakarta text-[13px] font-semibold"
-                >
-                  <span className="w-7 h-7 rounded-full bg-[#E8F1FC] text-[#1B66D1] flex items-center justify-center text-sm">
-                    {b.icon}
-                  </span>
-                  <span>{b.label}</span>
-                </div>
-              ))}
-            </div>
+          {/* Centered Collaborator Fanned-Deck Showcase */}
+          <div className="w-full max-w-3xl mx-auto">
+            <CollaboratorCard />
           </div>
         </section>
       </div>

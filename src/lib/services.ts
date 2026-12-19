@@ -100,8 +100,5 @@ export const ESTIMATED_PRICE_DISCLAIMER =
   "* This is an estimated price where discount and other things are not applicable yet.";
 
 export const TIME_WINDOWS: string[] = [
-  "9:30 – 11:00 AM",
-  "1:00 – 3:00 PM",
-  "4:00 – 6:00 PM",
-  "7:30 – 10:30 PM",
+  "6:00 PM – 10:00 PM",
 ];

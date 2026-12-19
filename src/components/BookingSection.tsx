@@ -171,7 +171,12 @@ export default function BookingSection() {
     return parts.join(", ");
   }
 
+  function blurActive() {
+    (document.activeElement as HTMLElement | null)?.blur?.();
+  }
+
   function goNext() {
+    blurActive();
     const validationErrors = validateStep(step);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -181,11 +186,13 @@ export default function BookingSection() {
   }
 
   function goBack() {
+    blurActive();
     setStep((s) => Math.max(s - 1, 0));
   }
 
   function handleStepClick(target: number) {
     if (confirmedOrder) return;
+    blurActive();
     if (target <= step) {
       setStep(target);
       return;
@@ -467,7 +474,7 @@ export default function BookingSection() {
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} noValidate>
+            <form onSubmit={handleSubmit} noValidate className="min-h-[600px] sm:min-h-[520px] flex flex-col justify-between">
               {/* STEP 1: SERVICE */}
               {step === 0 && (
                 <div>
@@ -480,7 +487,7 @@ export default function BookingSection() {
                     </span>
                   </div>
 
-                  <div className="grid sm:grid-cols-2 gap-3.5 mb-2">
+                  <div className="grid sm:grid-cols-2 gap-2.5 sm:gap-3.5 mb-2">
                     {SERVICES.map((s) => {
                       const selected = form.services.includes(s.title);
                       return (
@@ -489,7 +496,7 @@ export default function BookingSection() {
                           key={s.title}
                           onClick={() => toggleService(s.title)}
                           aria-pressed={selected}
-                          className={`group relative text-left border rounded-2xl p-5 transition-all duration-200 min-h-[48px] hover:-translate-y-1 hover:shadow-lg ${
+                          className={`group relative text-left border rounded-2xl p-3.5 sm:p-5 transition-all duration-200 min-h-[48px] hover:-translate-y-1 hover:shadow-lg ${
                             selected
                               ? "bg-gradient-to-br from-[#0B2252] via-[#124CA3] to-[#1B66D1] border-[#1B66D1] text-white shadow-lg shadow-[#1B66D1]/20 hover:from-[#081A3F] hover:via-[#0F3F8A] hover:to-[#1554B0]"
                               : "bg-gradient-to-br from-white to-[#F3F7FD] border-[#0F172A]/10 text-[#0F172A] hover:from-[#0B2252] hover:via-[#124CA3] hover:to-[#1B66D1] hover:border-[#0B2252] hover:text-white hover:shadow-[#0B2252]/20"

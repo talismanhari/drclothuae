@@ -18,6 +18,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-anchor: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -29,6 +30,7 @@ body {
   background: var(--dc-bg);
   color: var(--dc-ink);
   overflow-x: clip;
+  overflow-anchor: none;
 }
 
 /* ── Focus states ── */

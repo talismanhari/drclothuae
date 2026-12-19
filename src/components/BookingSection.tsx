@@ -97,7 +97,7 @@ export default function BookingSection() {
         const el = wizardTopRef.current;
         if (!el) return;
         const targetY = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 92);
-        window.scrollTo(0, targetY);
+        window.scrollTo({ top: targetY, behavior: "auto" });
       });
     });
     return () => {

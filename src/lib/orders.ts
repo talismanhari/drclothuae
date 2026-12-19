@@ -19,8 +19,6 @@ const STAGE_START_HOURS = [0, 4, 22];
 const TOTAL_CYCLE_HOURS = 24;
 
 const ORDERS_KEY = "doctorcloth_orders";
-const LAST_ORDER_KEY = "doctorcloth_last_order";
-export const ORDER_CREATED_EVENT = "doctorcloth:order-created";
 
 export type OrderStatus = {
   stageIndex: number;
@@ -97,14 +95,6 @@ export function createOrder(input: OrderInput): Order {
   orders.unshift(order);
   writeOrders(orders.slice(0, 25));
 
-  try {
-    localStorage.setItem(LAST_ORDER_KEY, id);
-  } catch {
-    // ignore
-  }
-
-  window.dispatchEvent(new CustomEvent<Order>(ORDER_CREATED_EVENT, { detail: order }));
-
   return order;
 }
 
@@ -153,12 +143,4 @@ export function resolveOrder(id: string): Order {
 
 export function getRecentOrders(limit: number = 5): Order[] {
   return readOrders().slice(0, limit);
-}
-
-export function getLastOrderId(): string | undefined {
-  try {
-    return localStorage.getItem(LAST_ORDER_KEY) ?? undefined;
-  } catch {
-    return undefined;
-  }
 }

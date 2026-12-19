@@ -1,11 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  getOrder,
   getOrderStatus,
-  getLastOrderId,
   getRecentOrders,
   resolveOrder,
-  ORDER_CREATED_EVENT,
   STAGES,
   type Order,
 } from "@/lib/orders";
@@ -18,26 +15,6 @@ export default function TrackingSection() {
   const [simulatedStage, setSimulatedStage] = useState<number | undefined>(undefined);
   const [showHistory, setShowHistory] = useState(false);
   const recent = useMemo(() => getRecentOrders(10), [order]);
-
-  useEffect(() => {
-    const lastId = getLastOrderId();
-    if (lastId) {
-      const found = getOrder(lastId);
-      if (found) {
-        setOrder(found);
-        setInputId(found.id);
-      }
-    }
-
-    const onOrderCreated = (e: Event) => {
-      const created = (e as CustomEvent<Order>).detail;
-      setOrder(created);
-      setInputId(created.id);
-      setSimulatedStage(undefined);
-    };
-    window.addEventListener(ORDER_CREATED_EVENT, onOrderCreated);
-    return () => window.removeEventListener(ORDER_CREATED_EVENT, onOrderCreated);
-  }, []);
 
   useEffect(() => {
     if (!order) return;

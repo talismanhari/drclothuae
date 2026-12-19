@@ -191,7 +191,10 @@ export default function App() {
   ];
 
   return (
-    <div className="relative min-h-dvh bg-white text-[#0F172A] overflow-x-clip">
+    <div
+      style={{ overflowAnchor: "none" }}
+      className="relative min-h-dvh bg-white text-[#0F172A] overflow-x-clip"
+    >
       <ChristmasSnowOverlay />
       <a href="#main" className="skip-link">
         Skip to content

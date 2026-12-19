@@ -32,7 +32,7 @@ const DEFAULT_PARTNERS: CollaboratorPartner[] = [
   },
 ];
 
-const MOTION_DURATION_MS = 750;
+const MOTION_DURATION_MS = 800;
 const MOTION_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
 const UNIFIED_TRANSITION = `transform ${MOTION_DURATION_MS}ms ${MOTION_EASING}, opacity ${MOTION_DURATION_MS}ms ${MOTION_EASING}`;
 
@@ -43,7 +43,7 @@ type CollaboratorCardProps = {
 
 export default function CollaboratorCard({
   partners = DEFAULT_PARTNERS,
-  intervalMs = 3500,
+  intervalMs = 3000,
 }: CollaboratorCardProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const prevActiveRef = useRef(0);
@@ -62,12 +62,13 @@ export default function CollaboratorCard({
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
+  // Replicate video_1.mp4 horizontal depth carousel: Right -> Center -> Left
   useEffect(() => {
     if (reducedMotion || total <= 1) return;
     let rafId = 0;
     const timer = setInterval(() => {
       rafId = requestAnimationFrame(() => {
-        setActiveIndex((prev) => (prev - 1 + total) % total);
+        setActiveIndex((prev) => (prev + 1) % total);
       });
     }, intervalMs);
     return () => {
@@ -79,7 +80,7 @@ export default function CollaboratorCard({
   const prevActive = prevActiveRef.current;
 
   return (
-    <div className="w-[90vw] max-w-[400px] sm:max-w-[440px] mx-auto text-center overflow-x-clip pointer-events-none select-none cursor-default">
+    <div className="w-full max-w-[540px] mx-auto text-center overflow-x-clip pointer-events-none select-none cursor-default">
       {/* Top Label */}
       <div className="mb-3">
         <span className="inline-block font-jakarta text-[11px] font-bold tracking-[0.2em] uppercase px-3.5 py-1 rounded-full bg-[#0B2252]/75 text-white border border-white/20 shadow-sm">
@@ -87,10 +88,10 @@ export default function CollaboratorCard({
         </span>
       </div>
 
-      {/* Fixed-Height 3-Slot Vertical Carousel Stage (CLS = 0, GPU-only) */}
+      {/* Fixed-Height 3-Card Horizontal Depth Stage (CLS = 0, Zero Tilt) */}
       <div
         style={{ contain: "layout paint" }}
-        className="relative h-[312px] sm:h-[340px] w-full flex items-center justify-center overflow-hidden [--slot-y:130px] sm:[--slot-y:142px]"
+        className="relative h-[236px] sm:h-[268px] w-full flex items-center justify-center overflow-hidden [--card-x:44%] sm:[--card-x:58%]"
       >
         {partners.map((partner, idx) => {
           let offset = idx - activeIndex;
@@ -103,94 +104,76 @@ export default function CollaboratorCard({
 
           const wrapped = Math.abs(offset - prevOffset) > 1;
           const isCenter = offset === 0;
-          const syncTransition = reducedMotion || wrapped ? "none" : UNIFIED_TRANSITION;
-          const zIndex = isCenter ? 30 : 10;
+          const scale = isCenter ? 1 : 0.8;
+          const opacity = wrapped ? 0.45 : isCenter ? 1 : 0.6;
+          const zIndex = wrapped ? 0 : isCenter ? 30 : 10;
 
           return (
             <div
               key={partner.id}
               aria-hidden={!isCenter}
               style={{
-                transform: `translate3d(0, calc(${offset} * var(--slot-y)), 0)`,
+                transform: `translate3d(calc(${offset} * var(--card-x)), 0, 0) scale3d(${scale}, ${scale}, 1)`,
+                opacity,
                 zIndex,
+                isolation: "isolate",
+                maskImage: "radial-gradient(white, black)",
+                WebkitMaskImage: "-webkit-radial-gradient(white, black)",
                 backfaceVisibility: "hidden",
+                WebkitBackfaceVisibility: "hidden",
                 willChange: "transform, opacity",
-                transition: syncTransition,
+                transition: reducedMotion || wrapped ? "none" : UNIFIED_TRANSITION,
               }}
-              className="absolute inset-x-0 w-full flex items-center justify-center overflow-hidden"
+              className={`absolute w-[230px] h-[220px] sm:w-[270px] sm:h-[250px] rounded-[24px] sm:rounded-[28px] bg-white border border-white/90 p-4 sm:p-5 flex flex-col justify-between overflow-hidden ${
+                isCenter
+                  ? "shadow-[0_20px_50px_rgba(15,23,42,0.16)]"
+                  : "shadow-md"
+              }`}
             >
-              {/* Expanded Spotlight Card (Active Center Only) */}
-              <div
-                style={{
-                  opacity: isCenter ? 1 : 0,
-                  transform: isCenter
-                    ? "scale3d(1, 1, 1)"
-                    : "scale3d(0.96, 0.22, 1)",
-                  backfaceVisibility: "hidden",
-                  willChange: "transform, opacity",
-                  transition: syncTransition,
-                }}
-                className="w-full rounded-2xl bg-white border border-white/90 shadow-[0_20px_50px_rgba(15,23,42,0.20)] p-3.5 sm:p-4 overflow-hidden"
-              >
-                <div className="h-[90px] sm:h-[108px] w-full overflow-hidden flex items-center justify-center mb-2.5">
-                  <img
-                    src={partner.logoSrc}
-                    alt={partner.name}
-                    loading="eager"
-                    decoding="async"
-                    draggable={false}
-                    style={{ filter: "brightness(1.06) contrast(1.08)" }}
-                    className={`w-full h-full object-contain mix-blend-multiply select-none pointer-events-none ${
-                      partner.scaleClass ?? "scale-100"
-                    }`}
-                  />
-                </div>
-                <div className="pt-2 border-t border-[#0F172A]/08">
-                  <div className="font-jakarta font-bold text-[14px] sm:text-[15px] text-[#0F172A] leading-tight">
-                    {partner.name}
-                  </div>
-                  <div className="flex items-center justify-center gap-1.5 font-jakarta text-[12px] sm:text-[13px] text-[#0F172A]/75 leading-snug mt-0.5">
-                    <svg
-                      aria-hidden="true"
-                      width="11"
-                      height="11"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="shrink-0 text-[#1B66D1]"
-                    >
-                      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                      <circle cx="12" cy="10" r="3" />
-                    </svg>
-                    <span>{partner.locations}</span>
-                  </div>
-                </div>
+              {/* Clean #FFFFFF Logo Stage */}
+              <div className="h-[112px] sm:h-[130px] w-full bg-white overflow-hidden flex items-center justify-center">
+                <img
+                  src={partner.logoSrc}
+                  alt={partner.name}
+                  loading="eager"
+                  decoding="async"
+                  draggable={false}
+                  style={{ filter: "brightness(1.06) contrast(1.08)" }}
+                  className={`w-full h-full object-contain mix-blend-multiply select-none pointer-events-none ${
+                    partner.scaleClass ?? "scale-100"
+                  }`}
+                />
               </div>
 
-              {/* Full-Width Minimized Bar (Top & Bottom Slots Only) */}
-              <div
-                style={{
-                  opacity: isCenter ? 0 : 0.88,
-                  transform: isCenter
-                    ? "scale3d(1, 1.15, 1)"
-                    : "scale3d(1, 1, 1)",
-                  backfaceVisibility: "hidden",
-                  willChange: "transform, opacity",
-                  transition: syncTransition,
-                }}
-                className="absolute inset-x-0 w-full h-[42px] px-4 rounded-xl bg-[#0B2252]/60 border border-white/25 shadow-sm flex items-center justify-center gap-2 overflow-hidden"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-white/60 shrink-0" aria-hidden="true" />
-                <span className="font-jakarta text-xs sm:text-sm font-medium tracking-wide text-white/90 truncate">
+              {/* Crisp Hairline Divider + Legible Text Footer */}
+              <div className="pt-2.5 border-t border-[#0F172A]/10 text-center">
+                <div className="font-jakarta font-bold text-[14px] sm:text-[15px] text-[#0F172A] leading-tight">
                   {partner.name}
-                </span>
+                </div>
+                <div className="font-jakarta text-[11.5px] sm:text-[12.5px] text-[#0F172A]/75 leading-snug mt-1">
+                  {partner.locations}
+                </div>
               </div>
             </div>
           );
         })}
+      </div>
+
+      {/* Minimalist Indicator Pill Below */}
+      <div className="mt-2.5 flex justify-center" aria-hidden="true">
+        <div className="inline-flex items-center gap-1.5 bg-slate-900/55 backdrop-blur-md rounded-full px-3 py-1.5 shadow-sm">
+          {partners.map((partner, idx) => {
+            const isActive = idx === activeIndex;
+            return (
+              <span
+                key={partner.id}
+                className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${
+                  isActive ? "bg-white" : "bg-white/40"
+                }`}
+              />
+            );
+          })}
+        </div>
       </div>
     </div>
   );

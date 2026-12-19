@@ -62,7 +62,6 @@ export default function CollaboratorCard({
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  // Replicate video_1.mp4 horizontal depth carousel: Right -> Center -> Left
   useEffect(() => {
     if (reducedMotion || total <= 1) return;
     let rafId = 0;
@@ -88,10 +87,10 @@ export default function CollaboratorCard({
         </span>
       </div>
 
-      {/* Fixed-Height 3-Card Horizontal Depth Stage (CLS = 0, Zero Tilt) */}
+      {/* Fixed-Height 3-Card Horizontal Depth Stage (CLS = 0, All Corners Unclipped) */}
       <div
-        style={{ contain: "layout paint" }}
-        className="relative h-[236px] sm:h-[268px] w-full flex items-center justify-center overflow-hidden [--card-x:44%] sm:[--card-x:58%]"
+        style={{ contain: "layout" }}
+        className="relative h-[224px] sm:h-[268px] w-full flex items-center justify-center overflow-visible [--card-x:38%] sm:[--card-x:58%]"
       >
         {partners.map((partner, idx) => {
           let offset = idx - activeIndex;
@@ -104,8 +103,8 @@ export default function CollaboratorCard({
 
           const wrapped = Math.abs(offset - prevOffset) > 1;
           const isCenter = offset === 0;
-          const scale = isCenter ? 1 : 0.8;
-          const opacity = wrapped ? 0.45 : isCenter ? 1 : 0.6;
+          const scale = isCenter ? 1 : 0.78;
+          const opacity = wrapped ? 0.45 : isCenter ? 1 : 0.62;
           const zIndex = wrapped ? 0 : isCenter ? 30 : 10;
 
           return (
@@ -113,7 +112,7 @@ export default function CollaboratorCard({
               key={partner.id}
               aria-hidden={!isCenter}
               style={{
-                transform: `translate3d(calc(${offset} * var(--card-x)), 0, 0) scale3d(${scale}, ${scale}, 1)`,
+                transform: `translateZ(0) translate3d(calc(${offset} * var(--card-x)), 0, 0) scale3d(${scale}, ${scale}, 1)`,
                 opacity,
                 zIndex,
                 isolation: "isolate",
@@ -124,14 +123,14 @@ export default function CollaboratorCard({
                 willChange: "transform, opacity",
                 transition: reducedMotion || wrapped ? "none" : UNIFIED_TRANSITION,
               }}
-              className={`absolute w-[230px] h-[220px] sm:w-[270px] sm:h-[250px] rounded-[24px] sm:rounded-[28px] bg-white border border-white/90 p-4 sm:p-5 flex flex-col justify-between overflow-hidden ${
+              className={`absolute w-[196px] h-[208px] sm:w-[270px] sm:h-[250px] rounded-[24px] sm:rounded-[28px] bg-white border border-white/90 p-3.5 sm:p-5 flex flex-col justify-between overflow-hidden ${
                 isCenter
                   ? "shadow-[0_20px_50px_rgba(15,23,42,0.16)]"
                   : "shadow-md"
               }`}
             >
               {/* Clean #FFFFFF Logo Stage */}
-              <div className="h-[112px] sm:h-[130px] w-full bg-white overflow-hidden flex items-center justify-center">
+              <div className="h-[104px] sm:h-[130px] w-full rounded-[inherit] bg-white overflow-hidden flex items-center justify-center">
                 <img
                   src={partner.logoSrc}
                   alt={partner.name}
@@ -146,11 +145,11 @@ export default function CollaboratorCard({
               </div>
 
               {/* Crisp Hairline Divider + Legible Text Footer */}
-              <div className="pt-2.5 border-t border-[#0F172A]/10 text-center">
-                <div className="font-jakarta font-bold text-[14px] sm:text-[15px] text-[#0F172A] leading-tight">
+              <div className="pt-2 sm:pt-2.5 border-t border-[#0F172A]/10 text-center">
+                <div className="font-jakarta font-bold text-[13.5px] sm:text-[15px] text-[#0F172A] leading-tight">
                   {partner.name}
                 </div>
-                <div className="font-jakarta text-[11.5px] sm:text-[12.5px] text-[#0F172A]/75 leading-snug mt-1">
+                <div className="font-jakarta text-[11px] sm:text-[12.5px] text-[#0F172A]/75 leading-snug mt-1">
                   {partner.locations}
                 </div>
               </div>

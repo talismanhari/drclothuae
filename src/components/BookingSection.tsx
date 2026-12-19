@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   ESTIMATED_PRICE_DISCLAIMER,
   GARMENT_RATES,
@@ -84,6 +84,27 @@ export default function BookingSection() {
     estimatedTotal: number;
   } | null>(null);
   const [copiedId, setCopiedId] = useState(false);
+  const wizardTopRef = useRef<HTMLDivElement>(null);
+  const hasInteractedRef = useRef(false);
+  const lastStepChangeRef = useRef(0);
+
+  useEffect(() => {
+    if (!hasInteractedRef.current || !wizardTopRef.current) return;
+    let raf1 = 0;
+    let raf2 = 0;
+    raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        const el = wizardTopRef.current;
+        if (!el) return;
+        const targetY = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 92);
+        window.scrollTo(0, targetY);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+    };
+  }, [step, confirmedOrder]);
 
   const selectedServices = SERVICES.filter((s) => form.services.includes(s.title));
 
@@ -175,25 +196,37 @@ export default function BookingSection() {
     (document.activeElement as HTMLElement | null)?.blur?.();
   }
 
+  function canAdvance(): boolean {
+    const now = Date.now();
+    if (now - lastStepChangeRef.current < 260) return false;
+    lastStepChangeRef.current = now;
+    return true;
+  }
+
   function goNext() {
+    if (!canAdvance()) return;
     blurActive();
     const validationErrors = validateStep(step);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
+    hasInteractedRef.current = true;
     setStep((s) => Math.min(s + 1, STEPS.length - 1));
   }
 
   function goBack() {
+    if (!canAdvance()) return;
     blurActive();
+    hasInteractedRef.current = true;
     setStep((s) => Math.max(s - 1, 0));
   }
 
   function handleStepClick(target: number) {
-    if (confirmedOrder) return;
+    if (confirmedOrder || !canAdvance()) return;
     blurActive();
     if (target <= step) {
+      hasInteractedRef.current = true;
       setStep(target);
       return;
     }
@@ -202,14 +235,17 @@ export default function BookingSection() {
       const validationErrors = validateStep(i);
       if (Object.keys(validationErrors).length > 0) {
         setErrors(validationErrors);
+        hasInteractedRef.current = true;
         setStep(i);
         return;
       }
     }
+    hasInteractedRef.current = true;
     setStep(target);
   }
 
   function startNewBooking() {
+    hasInteractedRef.current = true;
     setConfirmedOrder(null);
     setCopiedId(false);
     setStep(0);
@@ -219,10 +255,9 @@ export default function BookingSection() {
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     e.stopPropagation();
-    if (confirmedOrder) return;
-    if (document.activeElement instanceof HTMLElement) {
-      document.activeElement.blur();
-    }
+    if (confirmedOrder || !canAdvance()) return;
+    blurActive();
+    hasInteractedRef.current = true;
     const step0Errors = validateStep(0);
     if (Object.keys(step0Errors).length > 0) {
       setErrors(step0Errors);
@@ -327,7 +362,10 @@ export default function BookingSection() {
           Pick your services, customize garment finish &amp; quantities, and lock in a doorstep pickup slot.
         </p>
 
-        <div className="bg-white/95 backdrop-blur-md border border-[#0F172A]/10 rounded-3xl p-5 sm:p-9 shadow-[0_20px_60px_-15px_rgba(11,34,82,0.09)]">
+        <div
+          ref={wizardTopRef}
+          className="scroll-mt-[92px] bg-white/95 backdrop-blur-md border border-[#0F172A]/10 rounded-3xl p-5 sm:p-9 shadow-[0_20px_60px_-15px_rgba(11,34,82,0.09)]"
+        >
           {/* Reference-Matched Connected 4-Step Progress Bar */}
           {confirmedOrder && (
             <p className="font-jakarta text-sm font-medium text-[#0F172A]/65 text-center mb-6">

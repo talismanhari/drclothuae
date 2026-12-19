@@ -14,6 +14,7 @@ const GREETING = "Hello! DoctorCloth Care here 👋 How can I help today?";
 export default function ChatBot() {
   const [open, setOpen] = useState(false);
   const [rendered, setRendered] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [showHint, setShowHint] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -253,9 +254,27 @@ export default function ChatBot() {
           open ? "ring-2 ring-[#1B66D1] shadow-xl" : "chatbot-video-pulse"
         }`}
       >
+        {/* Instant static fallback underneath until v.mp4 is actively playing */}
+        <span
+          aria-hidden="true"
+          className={`absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#0B2252] to-[#1B66D1] pointer-events-none transition-opacity duration-200 ${
+            open ? "opacity-25" : "opacity-100"
+          }`}
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="3" />
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <circle cx="8" cy="4.5" r="0.8" fill="#5CC2F2" stroke="none" />
+            <circle cx="11" cy="4.5" r="0.8" fill="#FFFFFF" stroke="none" />
+            <circle cx="12" cy="14" r="4.5" />
+            <path d="M8.5 14.5c1.5 1 2.5-1 4 0s2-0.5 3-0.5" stroke="#5CC2F2" strokeWidth="1.4" />
+          </svg>
+        </span>
+
         <video
           ref={videoRef}
           src="/v.mp4"
+          poster="/logo.png"
           autoPlay
           loop
           muted
@@ -264,8 +283,12 @@ export default function ChatBot() {
           disableRemotePlayback
           controls={false}
           preload="auto"
-          className={`w-full h-full object-cover rounded-full pointer-events-none transition-opacity duration-200 ${
-            open ? "opacity-25" : "opacity-100"
+          onPlaying={() => setIsPlaying(true)}
+          onWaiting={() => setIsPlaying(false)}
+          onStalled={() => setIsPlaying(false)}
+          onError={() => setIsPlaying(false)}
+          className={`relative w-full h-full object-cover rounded-full pointer-events-none transition-opacity duration-200 ${
+            !isPlaying ? "opacity-0" : open ? "opacity-25" : "opacity-100"
           }`}
         />
         <span className={`chatbot-fab-icon bg-[#0B2252]/75 ${!open ? "chatbot-fab-icon-hidden" : ""}`}>

@@ -272,6 +272,14 @@ section[id] {
 .bubble-c { animation: bubbleRiseC 13s ease-in-out infinite 0.4s; }
 .bubble-pop { animation: bubblePop 0.32s ease-out forwards !important; }
 
+/* ── Hide iOS Safari / WebKit native video play buttons ── */
+video::-webkit-media-controls,
+video::-webkit-media-controls-start-playback-button,
+video::-webkit-media-controls-overlay-play-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .drum-ring-idle,
   .drum-ring-burst,

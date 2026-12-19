@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   ESTIMATED_PRICE_DISCLAIMER,
   GARMENT_RATES,
@@ -82,6 +82,13 @@ export default function BookingSection() {
     estimatedTotal: number;
   } | null>(null);
   const [copiedId, setCopiedId] = useState(false);
+  const confirmedRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (confirmedOrder) {
+      confirmedRef.current?.focus({ preventScroll: true });
+    }
+  }, [confirmedOrder]);
 
   const selectedServices = SERVICES.filter((s) => form.services.includes(s.title));
 
@@ -209,6 +216,8 @@ export default function BookingSection() {
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    e.stopPropagation();
+    if (confirmedOrder) return;
     const step0Errors = validateStep(0);
     if (Object.keys(step0Errors).length > 0) {
       setErrors(step0Errors);
@@ -289,7 +298,11 @@ export default function BookingSection() {
   const activeVisualStep = confirmedOrder ? STEPS.length : step;
 
   return (
-    <section id="book" className="relative py-16 sm:py-24 bg-gradient-to-b from-white via-[#F4F8FE] to-white overflow-hidden">
+    <section
+      id="book"
+      style={{ overflowAnchor: "none" }}
+      className="relative py-16 sm:py-24 bg-gradient-to-b from-white via-[#F4F8FE] to-white overflow-hidden"
+    >
       <div aria-hidden="true" className="dc-pattern-light pointer-events-none select-none absolute inset-0 z-0" />
       <div className="max-w-4xl mx-auto px-4 sm:px-8 relative z-10">
         <div className="text-center mb-2.5">
@@ -375,7 +388,11 @@ export default function BookingSection() {
           </nav>
 
           {confirmedOrder ? (
-            <div className="rounded-2xl border border-[#1B66D1]/20 bg-gradient-to-br from-[#F4F8FE] via-white to-[#F4F8FE] p-6 sm:p-8 text-center">
+            <div
+              ref={confirmedRef}
+              tabIndex={-1}
+              className="rounded-2xl border border-[#1B66D1]/20 bg-gradient-to-br from-[#F4F8FE] via-white to-[#F4F8FE] p-6 sm:p-8 text-center min-h-[420px] flex flex-col justify-center focus:outline-none"
+            >
               <div className="w-12 h-12 rounded-full bg-[#1B66D1] text-white flex items-center justify-center mx-auto mb-4 shadow-md shadow-[#1B66D1]/25 text-lg font-bold">
                 ✓
               </div>

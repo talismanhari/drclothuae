@@ -58,8 +58,7 @@ export const BUNDLE_OFFERS: BundleOffer[] = [
     description:
       "Dust-free deep cleaning and fresh finishing for sheer curtains, blackout drapes, rugs, and sofa covers.",
     priceOrBadge: "From AED 12 / m²*",
-    image:
-      "https://images.unsplash.com/photo-1513694203232-719a280e022f?w=720&h=900&fit=crop&auto=format",
+    image: "/garments/curtains-carpets.jpg",
     ctaText: "Claim via WhatsApp",
     ctaHref: buildWhatsAppUrl("Hello DoctorCloth, I'd like a quote for the Curtains & Carpets Refresh bundle."),
     external: true,

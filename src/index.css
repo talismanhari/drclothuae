@@ -178,16 +178,21 @@ section[id] {
 
 /* ── Wardrobe horizontal marquee ── */
 @keyframes wardrobeScroll {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 .wardrobe-marquee {
   display: flex;
   width: max-content;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   animation: wardrobeScroll 38s linear infinite;
 }
-.wardrobe-marquee:hover {
-  animation-play-state: paused;
+@media (hover: hover) {
+  .wardrobe-marquee:hover {
+    animation-play-state: paused;
+  }
 }
 
 /* ── Subtle Geometric Background Texture ── */

@@ -26,7 +26,7 @@ const WARDROBE_GALLERY = [
   { label: "Tailored Suits", src: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&h=750&fit=crop&auto=format" },
   { label: "Crisp Shirts", src: "https://images.unsplash.com/photo-1603252110481-7ba873bf42ab?w=600&h=750&fit=crop&auto=format" },
   { label: "Delicate Dresses", src: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600&h=750&fit=crop&auto=format" },
-  { label: "Curtains", src: "https://images.unsplash.com/photo-1513694203232-719a280e022f?w=600&h=750&fit=crop&auto=format" },
+  { label: "Curtains", src: "/garments/curtains-carpets.jpg" },
   { label: "Carpets & Rugs", src: "https://images.unsplash.com/photo-1600166898405-da9535204843?w=600&h=750&fit=crop&auto=format" },
 ];
 
@@ -635,8 +635,8 @@ export default function App() {
           </div>
 
           {/* Smooth Moving Emirati & Everyday Garment Showcase */}
-          <div className="mb-12 -mx-4 sm:mx-0 overflow-x-auto lg:overflow-hidden">
-            <div className="wardrobe-marquee gap-4 px-4 sm:px-0">
+          <div style={{ touchAction: "pan-y" }} className="mb-12 -mx-4 sm:mx-0 overflow-hidden">
+            <div className="wardrobe-marquee gap-4 pr-4 pointer-events-none select-none">
               {[...WARDROBE_GALLERY, ...WARDROBE_GALLERY].map(({ label, src }, idx) => (
                 <div
                   key={`${label}-${idx}`}

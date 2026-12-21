@@ -59,7 +59,7 @@ const SEED_TESTIMONIALS: Testimonial[] = [
   },
   {
     id: "s3",
-    quote: "Used DoctorCloth for both dry cleaning and minor zip repairs. Saved me two separate trips and everything arrived neatly tagged.",
+    quote: "Used DoctorCloth for both dry cleaning and shoe cleaning. Saved me two separate trips and everything arrived neatly tagged.",
     name: "Omar Farooq",
     role: "Spain Cluster",
     rating: 5,
@@ -630,7 +630,7 @@ export default function App() {
               Everything Your<br />Wardrobe Needs
             </h2>
             <p className="font-jakarta text-[#0F172A]/70 text-base leading-relaxed max-w-[380px] lg:text-right">
-              Wash &amp; fold, dry cleaning, steam pressing, curtains, carpets, delicate garments, and clothing repairs—7 days a week.
+              Wash &amp; fold, dry cleaning, steam pressing, curtains, carpets, delicate garments, and shoe cleaning—7 days a week.
             </p>
           </div>
 
@@ -701,7 +701,7 @@ export default function App() {
                   { label: "Care-Label Verification", detail: "Each item checked against manufacturer care instructions before wash" },
                   { label: "Delicate Silk & Wool Handling", detail: "Gentle cycle isolation and pH-balanced cleaning chemistry" },
                   { label: "Steam Pressing on Hangers", detail: "Crisp collar and crease finishing for shirts, kanduras, and abayas" },
-                  { label: "Clothing Repairs & Alterations", detail: "Hemming, zip replacement, button stitching, and seam fixes" },
+                  { label: "Shoe Cleaning", detail: "Cleaning and care for everyday shoes and sneakers" },
                 ].map(({ label, detail }) => (
                   <div key={label} className="flex gap-4 items-start py-4">
                     <div className="w-5 h-5 rounded-full bg-[#E8F1FC] flex-shrink-0 flex items-center justify-center mt-0.5">
@@ -1178,7 +1178,7 @@ export default function App() {
             name: "DoctorCloth",
             url: `https://${DOMAIN}`,
             description:
-              "Dry cleaning, wash & fold, steam pressing, curtains, carpets, delicate care & clothing repairs in International City, Dubai.",
+              "Dry cleaning, wash & fold, steam pressing, curtains, carpets, delicate care & shoe cleaning in International City, Dubai.",
             address: {
               "@type": "PostalAddress",
               streetAddress: "Shop 13, W 2, Russia Cluster, International City",

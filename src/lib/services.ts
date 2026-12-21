@@ -65,10 +65,10 @@ export const SERVICES: Service[] = [
   },
   {
     icon: "⊕",
-    title: "Clothing Repairs",
-    desc: "Hemming, zip replacement, button stitching, and minor seam alterations.",
-    rateUnit: "Quote at Pickup*",
-    turnaround: "48h+",
+    title: "Shoe Cleaning",
+    desc: "Cleaning and care for everyday shoes and sneakers.",
+    rateUnit: "From AED 15.00*",
+    turnaround: "Confirmed at Pickup",
   },
 ];
 
